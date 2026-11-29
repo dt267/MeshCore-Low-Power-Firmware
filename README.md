@@ -14,8 +14,10 @@ MeshCore firmware built for multi-day off-grid operation. Deep power optimizatio
 - EBYTE EoRa-HUB-xxxTB (dual-band sub-GHz + 2.4 GHz)
 - Heltec HT-CT62 (ESP32-C3 + SX1262 module), and DIY ESP32-C3 + SX1262 boards wired the same way (with or without OLED display)
 - ProMicro nRF52840 on a fakeTec board with a Heltec HT-RA62 or Ai-Thinker Ra-01SH radio module, and DIY ProMicro + SX1262 boards wired the same way (with or without OLED display)
-- Seeed Wio Tracker L1 and L1 Pro (1.3" OLED), L1 Lite (no display)\*
+- ProMicro nRF52840 + ProMicro XD6500SHT board\*
+- Seeed Wio Tracker L1 and L1 Pro (1.3" OLED), L1 Lite (no display), L1 E-Ink (2.13" e-ink)\*
 - RAK3401 WisBlock with the RAK13302 1 W LoRa module, ported from the RAK4631\*
+- LilyGO T-Echo, T-Echo Plus (1.54" e-ink)\*
 - ...
 
 \* The developer has no unit of these devices: they are not tested or power-profiled by the developer.
@@ -36,9 +38,62 @@ MeshCore firmware built for multi-day off-grid operation. Deep power optimizatio
 - [Companion Display UI Guide](Companion_Display_Guide.md)
 - [Companion TerminalCLI Commands](Companion_TerminalCLI_Commands.md)
 - [Repeater / Room Server CLI Commands](Repeater_CLI_Commands.md)
+- [Web Portal Guide](Portal_Guide.md)
 - [License](#license)
 
 ## What's New
+
+### v1.18_1129
+
+- **New: Stats tab on the repeater portal.** *(Repeater — ESP32 boards)*
+
+  The portal of a repeater now opens on a **Stats** tab: airtime by type of packet, the channels, senders and repeaters on the path that use the most airtime, neighbours, logins, sensors and the last packets, over 24 h, 14 days or everything the repeater holds. **Export JSON** saves the data to a file and **Open file** shows it again. See [Portal Guide](Portal_Guide.md#repeater-stats-tab).
+
+- **New: statistics of your other repeaters.** *(Repeater — ESP32 boards, except the Heltec HT-CT62)*
+
+  One repeater, the **Center**, can request the statistics of up to 16 of your other repeaters (**Monitored nodes**) over LoRa, on any board, and show them on its Stats tab. See [Portal Guide](Portal_Guide.md#repeater-statistics-of-your-other-repeaters).
+
+- **New: repeater clock set over NTP or by another repeater.** *(Repeater)*
+
+  While the portal runs on your own WiFi network (`start ota sta`), a repeater on an ESP32 board sets its clock over NTP (`pool.ntp.org`). A repeater that collects the statistics of your other repeaters (the Center) also sets their clocks, when its own clock was set over NTP in the last 24 hours or comes from GPS. See [Portal Guide](Portal_Guide.md#repeater-clock).
+
+- **Changed: the portal closes without a reboot.** *(Repeater, Room Server — ESP32 boards)*
+
+  **Idle Close** on the Settings tab sets when the portal closes, and `0` keeps it running on your own WiFi network. **Log out** and `stop ota` close it. See [Portal Guide](Portal_Guide.md#close-the-portal).
+
+- **New device: LilyGO T-Echo and T-Echo Plus.** *(Companion, Repeater, Room Server)*
+
+  `LilyGo_T-Echo_*.uf2` images for the T-Echo with its 1.54" e-ink display. On the Companion, a touch on the touch pad turns the front light on or off, and Settings → Display → **Brightness** sets how bright it is. Flash like the other nRF52 boards (see [Installation](#installation)).
+
+  **Not yet tested on hardware:** the port is built from the other devices this firmware supports.
+
+- **New device: Seeed Wio Tracker L1 E-Ink.** *(Companion, Repeater, Room Server)*
+
+  `WioTrackerL1Eink_*.uf2` images for the L1 with the 2.13" e-ink display. The joystick, Menu button and Grove port work as on the L1. Flash like the other nRF52 boards (see [Installation](#installation)).
+
+  **Not yet tested on hardware:** the port is built from the other devices this firmware supports.
+
+- **New device: ProMicro nRF52840 + ProMicro XD6500SHT board.** *(Companion, Repeater, Room Server)*
+
+  `ProMicro_XD6500SxT_*.uf2` images for the ProMicro nRF52840 + ProMicro XD6500SHT board. Flash like the other nRF52 boards (see [Installation](#installation)).
+
+  **Not yet tested on hardware:** the port is built from the ProMicro nRF52840 support.
+
+- **Changed: unlock keys with Up, then Down.** *(Companion)*
+
+  Locked keys now open with Up, then Down, instead of a single Up. See [Display Guide](Companion_Display_Guide.md#home-page).
+
+- **New: Auto Lock.** *(Companion)*
+
+  **Auto Lock** in Settings → General locks the keys after 15 seconds without a key press. While the keys are locked, the screen turns off 3 seconds after a key press. See [Display Guide](Companion_Display_Guide.md#home-page).
+
+- **Changed: Russian on-screen keyboard, и and й on OLED.** *(Companion)*
+
+  On the Russian on-screen keyboard, `е` types at once instead of opening an `е` / `ё` choice. On OLED, `и` and `й` now have their upright shape instead of looking like `u` and `ŭ`.
+
+- **Changed: OLED brightness.** *(Companion)*
+
+  Settings → Display → **Brightness** on OLED gains a `1%` level.
 
 ### v1.18_1121
 
@@ -114,40 +169,6 @@ MeshCore firmware built for multi-day off-grid operation. Deep power optimizatio
 
   Settings → General has **Timezone**, **Date** and **Time**, so the clock can be set without the app or GPS. Pick the time zone first, then enter the local date and time. See [Display Guide](Companion_Display_Guide.md#date-and-time-screen).
 
-### v1.18_1107
-
-- **New: 5-way joystick and on-screen keyboard on ProMicro, Heltec V3, WSL3, T096 and EoRa-HUB.** *(Companion)*
-
-  A joystick moves through the screens directly, and without a CardKB an on-screen keyboard types messages in every input language, with accented letters right on the screen. Turn it on with **Joystick** in Settings → General. See [Display Guide](Companion_Display_Guide.md#5-way-joystick) and [wiring](Hardware_Wiring_Guide.md#5-way-joystick).
-
-- **New: path hash size and default region on the node.** *(Companion)*
-
-  Settings → Radio has **PathHash** (`1 byte` → `2 bytes` → `3 bytes`) and **Region**; long press on the Radio page now opens the same list as Settings → Radio, Repeat included. Region opens a list: **None**, **Discover**, which asks the repeaters in direct range for their regions as the app's "Fetch regions from repeaters" does, and with the CardKB **Type name...**. See [Display Guide](Companion_Display_Guide.md#region-screen).
-
-- **New: Location Radar.** *(Companion)*
-
-  **Location Radar** at the top of the saved locations list shows your saved locations and contacts around you, so you can see where a contact is next to places you know. Long press picks the zoom, the source or **Trace**. Saved locations are now numbered from 0, as in `set loc.<N>`. See [Display Guide](Companion_Display_Guide.md#location-radar-screen).
-
-- **Fix: compass mounted upside down.** *(Companion)*
-
-  A compass module mounted upside down now gives the right heading: calibration detects it, so turn the device clockwise while calibrating, and calibrate once more after updating. Before, east and west were swapped and the GPS Trace arrow pointed the wrong way.
-
-- **New: one `help` for every node.** *(Companion, Repeater, Room Server)*
-
-  Companion, repeater and room server now share the same `help`, also over the companion's Remote CLI (**TerminalCLI** in a person's menu). `help` lists the sections, `help <section>` shows one, e.g. `help gps`, and `help <word>` finds commands by word, e.g. `help wifi`; this replaces `help all`. See [Companion TerminalCLI Commands](Companion_TerminalCLI_Commands.md).
-
-- **New: Reply names the author.** *(Companion)*
-
-  **Reply** on someone else's message in a channel or room now mentions its author, as the apps do, and messages show mentions as `@name`. With the CardKB the mention is already typed in and you can edit it; with presets the title shows `@name`.
-
-- **New: emoji in messages and names.** *(Companion)*
-
-  Emoji from the app now show on TFT and e-ink displays and with the OLED large font. With the OLED normal font the common ones show as text, e.g. 😜 as `;P`.
-
-- **Fix: overlapping text in messages with a line break.** *(Companion)*
-
-  A line break in a message now starts a new line on TFT and e-ink displays and with the OLED large font. Before, the text after it was drawn over by the next line on TFT and e-ink, and ran into the previous sentence on OLED.
-
 See [CHANGELOG.md](CHANGELOG.md) for all earlier releases.
 
 ## Installation
@@ -192,6 +213,8 @@ Flash the plain `<name>.bin` file at `0x10000`. The existing bootloader and part
 ```
 python -m esptool --chip esp32s3 write_flash 0x10000 <name>.bin
 ```
+
+> **Repeater statistics:** before flashing a repeater over USB (Option 1 or 2), run `stats-save` on its Command Line and wait for `OK`, then flash without rebooting it in between. Flashing clears the repeater's RAM: without it, only the hourly summaries saved in flash come back, and the statistics since the last hourly save, the detail of the last 24 hours, the neighbours and the packet list are lost. Wi-Fi OTA does this by itself. See [Portal Guide](Portal_Guide.md#repeater-stats-tab).
 
 **Option 3: Wi-Fi OTA** *(requires v1.14_0320 or later)*
 Type `start ota` via TerminalCLI (Companion) or Command Line (Repeater / Room Server) → connect to `MeshCore-OTA` Wi-Fi → go to `192.168.4.1/update`. Upload the plain `<name>.bin` file only — the merged binary is **not** compatible with OTA.

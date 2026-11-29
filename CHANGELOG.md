@@ -1,5 +1,57 @@
 # Changelog
 
+### v1.18_1129
+
+- **New: Stats tab on the repeater portal.** *(Repeater — ESP32 boards)*
+
+  The portal of a repeater now opens on a **Stats** tab: airtime by type of packet, the channels, senders and repeaters on the path that use the most airtime, neighbours, logins, sensors and the last packets, over 24 h, 14 days or everything the repeater holds. **Export JSON** saves the data to a file and **Open file** shows it again. See [Portal Guide](Portal_Guide.md#repeater-stats-tab).
+
+- **New: statistics of your other repeaters.** *(Repeater — ESP32 boards, except the Heltec HT-CT62)*
+
+  One repeater, the **Center**, can request the statistics of up to 16 of your other repeaters (**Monitored nodes**) over LoRa, on any board, and show them on its Stats tab. See [Portal Guide](Portal_Guide.md#repeater-statistics-of-your-other-repeaters).
+
+- **New: repeater clock set over NTP or by another repeater.** *(Repeater)*
+
+  While the portal runs on your own WiFi network (`start ota sta`), a repeater on an ESP32 board sets its clock over NTP (`pool.ntp.org`). A repeater that collects the statistics of your other repeaters (the Center) also sets their clocks, when its own clock was set over NTP in the last 24 hours or comes from GPS. See [Portal Guide](Portal_Guide.md#repeater-clock).
+
+- **Changed: the portal closes without a reboot.** *(Repeater, Room Server — ESP32 boards)*
+
+  **Idle Close** on the Settings tab sets when the portal closes, and `0` keeps it running on your own WiFi network. **Log out** and `stop ota` close it. See [Portal Guide](Portal_Guide.md#close-the-portal).
+
+- **New device: LilyGO T-Echo and T-Echo Plus.** *(Companion, Repeater, Room Server)*
+
+  `LilyGo_T-Echo_*.uf2` images for the T-Echo with its 1.54" e-ink display. On the Companion, a touch on the touch pad turns the front light on or off, and Settings → Display → **Brightness** sets how bright it is. Flash like the other nRF52 boards (see [Installation](README.md#installation)).
+
+  **Not yet tested on hardware:** the port is built from the other devices this firmware supports.
+
+- **New device: Seeed Wio Tracker L1 E-Ink.** *(Companion, Repeater, Room Server)*
+
+  `WioTrackerL1Eink_*.uf2` images for the L1 with the 2.13" e-ink display. The joystick, Menu button and Grove port work as on the L1. Flash like the other nRF52 boards (see [Installation](README.md#installation)).
+
+  **Not yet tested on hardware:** the port is built from the other devices this firmware supports.
+
+- **New device: ProMicro nRF52840 + ProMicro XD6500SHT board.** *(Companion, Repeater, Room Server)*
+
+  `ProMicro_XD6500SxT_*.uf2` images for the ProMicro nRF52840 + ProMicro XD6500SHT board. Flash like the other nRF52 boards (see [Installation](README.md#installation)).
+
+  **Not yet tested on hardware:** the port is built from the ProMicro nRF52840 support.
+
+- **Changed: unlock keys with Up, then Down.** *(Companion)*
+
+  Locked keys now open with Up, then Down, instead of a single Up. See [Display Guide](Companion_Display_Guide.md#home-page).
+
+- **New: Auto Lock.** *(Companion)*
+
+  **Auto Lock** in Settings → General locks the keys after 15 seconds without a key press. While the keys are locked, the screen turns off 3 seconds after a key press. See [Display Guide](Companion_Display_Guide.md#home-page).
+
+- **Changed: Russian on-screen keyboard, и and й on OLED.** *(Companion)*
+
+  On the Russian on-screen keyboard, `е` types at once instead of opening an `е` / `ё` choice. On OLED, `и` and `й` now have their upright shape instead of looking like `u` and `ŭ`.
+
+- **Changed: OLED brightness.** *(Companion)*
+
+  Settings → Display → **Brightness** on OLED gains a `1%` level.
+
 ### v1.18_1121
 
 - **New device: RAK3401 with the RAK13302 1 W LoRa module.** *(Companion, Repeater, Room Server)*

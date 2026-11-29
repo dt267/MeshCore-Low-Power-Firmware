@@ -1,6 +1,6 @@
 # Companion Radio — Display & Button Guide
 
-How to use the display and button on your Companion Radio node. Applies to all supported hardware — OLED (Heltec V3, V4, Seeed Wio Tracker L1 and L1 Pro, and the optional 0.96" SSD1306 / 1.3" SH1106 OLED on HT-CT62, XIAO ESP32S3 & Wio-SX1262 Kit and Waveshare ESP32-S3-LR1121-XF), color TFT (Heltec T096), and e-ink (Heltec E213, Wireless Paper, E290).
+How to use the display and button on your Companion Radio node. Applies to all supported hardware — OLED (Heltec V3, V4, Seeed Wio Tracker L1 and L1 Pro, and the optional 0.96" SSD1306 / 1.3" SH1106 OLED on HT-CT62, XIAO ESP32S3 & Wio-SX1262 Kit and Waveshare ESP32-S3-LR1121-XF), color TFT (Heltec T096), and e-ink (Heltec E213, Wireless Paper, E290, LilyGO T-Echo, Seeed Wio Tracker L1 E-Ink).
 
 ## Contents
 
@@ -50,7 +50,9 @@ One button does everything:
 
 > **Heltec E213 and E290 — second button (GPIO21):** works like a triple click, or as Back with the [joystick](#5-way-joystick) on. The Wireless Paper has only one button.
 
-> **Seeed Wio Tracker L1 and L1 Pro:** the [joystick](#5-way-joystick) is built in and always on; the Menu button is Back.
+> **Seeed Wio Tracker L1, L1 Pro and L1 E-Ink:** the [joystick](#5-way-joystick) is built in and always on; the Menu button is Back.
+
+> **LilyGO T-Echo:** a touch on the touch pad turns the front light on or off; **Brightness** in [Settings → Display](#settings-page) sets how bright it is.
 
 > **With a joystick (ProMicro, Heltec V3, V4, WSL3, E213, E290, T096, EoRa-HUB, Waveshare LR1121, Wio Tracker L1):** see [5-way joystick](#5-way-joystick).
 
@@ -96,13 +98,13 @@ On every page but Home, the top left shows the page's icon instead of its name. 
 - **Muted icon**: shown while the buzzer is muted *(ProMicro fakeTec with a buzzer)*
 - **Radio off icon** (an x beside signal bars): shown while the LoRa radio is off
 - **BLE off icon** (an x beside the Bluetooth sign): shown while Bluetooth is off
-- **Lock icon**: shown while the keys are locked (**Lock keys** in the Home menu)
+- **Lock icon**: shown while the keys are locked (**Lock keys** in the Home menu, or **Auto Lock**)
 - Dots below the header: which page you are on
 - **Large clock**: local time once the time is set; before that, time since start-up
 - **OLED / TFT**: date and connection status at the bottom. In WiFi mode the node's network name replaces the date, e.g. `meshcore-d267.local`.
 - **E-ink**: connection status or pairing PIN at the bottom-left, date at the bottom-right. In WiFi mode, before an app connects, the bottom row shows the IP address and the network name, e.g. `192.168.1.83` and `meshcore-d267`.
 - **Long press** → **Home menu**. Single click moves down, long press runs the item, double click leaves.
-  - **Lock keys** *(with the joystick on or a CardKB attached)*: locks the keys, e.g. in a pocket. Any key then shows `Press Up to unlock`; press Up within 3 seconds. Unplugging the CardKB or a restart also unlocks them.
+  - **Lock keys** *(with the joystick on or a CardKB attached)*: locks the keys, e.g. in a pocket. Any key then shows a lock and `Press Up then Down`; press Up, then Down, each within 3 seconds. While locked, the screen turns off 3 seconds after a key press. Unplugging the CardKB or a restart also unlocks them. **Auto Lock** in Settings → General locks them after 15 seconds without a key press.
   - **Sync to app**: sends all messages on the node to the connected app again (`Syncing N msgs`), e.g. after reinstalling the app or for a second app over USB or WiFi. Shows `Sync (no app)` when no app is connected.
   - **Save messages**: saves all messages to flash now (`Saved N msgs`), so they survive a power cut or the RESET button.
   - **Delete all messages**: after `Delete all msgs?` → **Yes**, deletes every message on the node, in RAM and in flash. Contacts, channels and settings are kept.
@@ -654,7 +656,7 @@ Type a command and press Enter: the reply appears under it, or `(no reply)`. Up 
 
 A 5-way joystick on a ProMicro, Heltec V3, V4, WSL3, E213, E290, T096, EoRa-HUB, Waveshare LR1121 or Wio Tracker L1 moves through the screens directly and types on an on-screen keyboard. See the [wiring](Hardware_Wiring_Guide.md#5-way-joystick).
 
-**Turning it on.** On the Wio Tracker L1 and L1 Pro it is always on. On other boards, select **Joystick** in Settings → General, then press all five buttons. Each one leaves the list as you press it. A name that does not clear, or the wrong one clearing, means a wire to check. If 10 seconds pass without a new button, the joystick stays off.
+**Turning it on.** On the Wio Tracker L1, L1 Pro and L1 E-Ink it is always on. On other boards, select **Joystick** in Settings → General, then press all five buttons. Each one leaves the list as you press it. A name that does not clear, or the wrong one clearing, means a wire to check. If 10 seconds pass without a new button, the joystick stays off.
 
 ![Confirming the joystick](images/display_guide/joystick_confirm_oled.png)
 
@@ -1008,6 +1010,7 @@ At startup, a **Detected:** alert lists the GPS and the sensors found.
 | **Qk.Ch.** | The channel Quick Send uses; opens the [channel list](#quick-send-channel-screen) |
 | **Buzzer** | `ON` / `MUTED`; it beeps when turned back on *(ProMicro fakeTec with a buzzer, Wio Tracker L1)* |
 | **Joystick** | Turn the [5-way joystick](#5-way-joystick) on or off *(ProMicro, Heltec V3, V4, WSL3, E213, E290, T096, EoRa-HUB, Waveshare LR1121)* |
+| **Auto Lock** | ON: [locks the keys](#home-page) after 15 seconds without a key press *(with the joystick on or a CardKB attached)* |
 | **Units** | Metric / Imperial |
 | **Pos. Format** | How positions are shown; opens a list: `DD`, `UTM`, `MGRS` |
 | **GPS Privacy** | ON: Quick Send messages go without your position |
@@ -1033,11 +1036,11 @@ At startup, a **Detected:** alert lists the GPS and the sensors found.
 | Item | Action |
 |---|---|
 | **Screen Off** | Screen timeout; opens a list: `15s`, `3min`, `Never` |
-| **Brightness** | Screen brightness; opens a list: `100%`, `75%`, `50%`, `25%` *(OLED and Heltec T096)* |
+| **Brightness** | Screen brightness; opens a list: `100%`, `75%`, `50%`, `25%`, and `1%` on OLED *(OLED, Heltec T096, and the front light of the LilyGO T-Echo)* |
 | **Theme** | `Dark` / `Light`. Dark is the default. *(Heltec T096)* |
 | **Flip Screen** | Turn the display upside down |
-| **Font Weight** | `Thin` / `Bold` *(e-ink only)* |
-| **Message Font** | Message text size: `Normal` / `Large` |
+| **Font Weight** | `Thin` / `Bold` *(e-ink only; not on the LilyGO T-Echo and Wio Tracker L1 E-Ink)* |
+| **Message Font** | Message text size: `Normal` / `Large` *(not on the LilyGO T-Echo and Wio Tracker L1 E-Ink)* |
 | **Refresh Frequency** | Full refresh after this many screen changes, done once you stop pressing keys; opens a list: `1`, `5`, `10`, `15`, `30`. `10` is the default. *(e-ink only)* |
 | **Clear Ghost** | A deeper clean of a ghosted screen *(e-ink only)* |
 

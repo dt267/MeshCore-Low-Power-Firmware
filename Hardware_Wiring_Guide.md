@@ -31,7 +31,8 @@ GPIO numbers are ESP32 GPIOs; `P0.xx` / `P1.xx` are nRF52840 port pins.
 | Heltec HT-CT62, DIY ESP32-C3 (`Heltec_ct62_*`) | GPIO18 / GPIO19 | none | Optional OLED |
 | Heltec HT-CT62, DIY ESP32-C3 (`Heltec_ct62_*_cdc`) | GPIO20 / GPIO21 | none | Optional OLED |
 | ProMicro nRF52840 (fakeTec, DIY) | D8 (P1.04) / D7 (P0.11) | D3 (P0.20) / D4 (P0.22), EN D5 (P0.24) | Optional OLED |
-| Seeed Wio Tracker L1, L1 Pro, L1 Lite | Grove port: P1.12 / P1.11 | onboard L76K | Onboard OLED (L1, L1 Pro), none (L1 Lite) |
+| Seeed Wio Tracker L1, L1 Pro, L1 Lite, L1 E-Ink | Grove port: P1.12 / P1.11 | onboard L76K | Onboard OLED (L1, L1 Pro), e-ink (L1 E-Ink), none (L1 Lite) |
+| LilyGO T-Echo, T-Echo Plus | P0.26 / P0.27 | onboard L76K | E-ink |
 
 ## I2C sensors and CardKB
 
@@ -81,7 +82,7 @@ Any NMEA GPS module works. Connect it while the node is off, so the firmware fin
 | Heltec T096 | 115200 (onboard UC6580) | Switched off while GPS is off or between fixes. |
 | RAK4631, RAK3401 | 9600 | Stays powered. A u-blox module such as the RAK12500 is put in its backup mode while GPS is off or between fixes. |
 | ProMicro (fakeTec, DIY) | 9600 or 115200, detected at boot | If the module's enable pin is wired to D5, it is switched off while GPS is off or between fixes; if not, it stays powered. |
-| Seeed Wio Tracker L1 | 9600 (onboard L76K) | Stays powered, in its standby mode while GPS is off or between fixes. |
+| Seeed Wio Tracker L1, LilyGO T-Echo | 9600 (onboard L76K) | Stays powered, in its standby mode while GPS is off or between fixes. |
 
 On the RAK4631 and RAK3401 the GPS is read over UART only: put a WisBlock GPS module in slot A or D of the RAK19007, or in either sensor slot of the RAK19003.
 
@@ -91,7 +92,7 @@ A module that stays powered keeps drawing current while GPS is off. For the lowe
 
 ## Battery reading
 
-Heltec V3, V4, E213, E290, Wireless Paper, T096, RAK4631, RAK3401, EoRa-HUB and Wio Tracker L1 have a battery divider on board, and battery reading works out of the box.
+Heltec V3, V4, E213, E290, Wireless Paper, T096, RAK4631, RAK3401, EoRa-HUB, Wio Tracker L1 and T-Echo have a battery divider on board, and battery reading works out of the box.
 
 The XIAO ESP32S3 & Wio-SX1262, the Waveshare ESP32-S3-LR1121-XF, the HT-CT62 / DIY ESP32-C3 and the ProMicro need a voltage divider from the battery to the battery pin below. Battery reading and low-battery protection stay off until you set the divider ratio with `set adc.multiplier <ratio>`: for a divider with R1 from the battery to the pin and R2 from the pin to GND, the ratio is (R1 + R2) / R2.
 
@@ -106,7 +107,7 @@ On the ProMicro, the cutoff defaults to 3400 mV once the ratio is set, and `set 
 
 ## 5-way joystick
 
-Companion only, on a device with a display: the WSL3, the Waveshare, the ProMicro and a Heltec V4 bought without a display need an [OLED](#optional-oled-display) fitted. Connect each switch between its pin and GND. Four separate push buttons work the same way, with the display's button as Center. To turn the joystick on, see the [Display Guide](Companion_Display_Guide.md#5-way-joystick). For the ProMicro pins, see [DIY ProMicro](#diy-promicro-nrf52840--sx1262). The Wio Tracker L1 and L1 Pro have the joystick built in and always on.
+Companion only, on a device with a display: the WSL3, the Waveshare, the ProMicro and a Heltec V4 bought without a display need an [OLED](#optional-oled-display) fitted. Connect each switch between its pin and GND. Four separate push buttons work the same way, with the display's button as Center. To turn the joystick on, see the [Display Guide](Companion_Display_Guide.md#5-way-joystick). For the ProMicro pins, see [DIY ProMicro](#diy-promicro-nrf52840--sx1262). The Wio Tracker L1, L1 Pro and L1 E-Ink have the joystick built in and always on.
 
 | Button | Heltec V3 | Heltec V4 | Heltec WSL3 | EBYTE EoRa-HUB | Waveshare ESP32-S3-LR1121-XF | Heltec E213 | Heltec E290 | Heltec T096 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
