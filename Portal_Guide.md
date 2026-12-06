@@ -30,8 +30,9 @@ The label beside the name shows the node type: **Companion**, **Repeater** or **
 *Repeater, Room Server*
 
 - Closing the portal does not reboot the node. Only a firmware update does.
-- **Idle Close (min)** in the **Portal** section of the Settings tab sets how many minutes after the last open page is closed the portal closes. The default is 10.
+- **Idle Close (min)** in the **Portal** section of the Settings tab sets how many minutes after the last open page is closed the portal closes. The default is 10. Until someone logs in, the portal waits at least 10 minutes, so a shorter value leaves time to open the page and type the password.
 - `0` keeps the portal running on your own WiFi network (`start ota sta`), also after a reboot. The `MeshCore-OTA` hotspot still closes after 10 minutes.
+- While the UDP bridge or MQTT is on, Idle Close stays `0`: both need the WiFi network.
 - The top right of the page shows which applies: `Closes 10 min after the last page is closed` or `Portal keeps running`.
 - **Log out** ends your session and closes the portal, unless it is set to keep running.
 - `stop ota` closes the portal at once. `get ota` shows whether it is running.
@@ -44,31 +45,41 @@ The portal of a repeater opens on the Stats tab. **24 h**, **14 days** or **All*
 
 ![Stats tab, top of the page](images/portal_guide/portal_stats_overview.png)
 
-The boxes at the top show the battery, the noise floor, the share of the last hour spent receiving and transmitting, the TX queue and the uptime. Click a box for its chart.
+The boxes at the top show the battery, the noise floor, the share of the last hour spent receiving and transmitting, the TX queue and the uptime. Click a box for its chart. On your own WiFi network, the line under the repeater name also shows the WiFi network name, signal and channel.
 
 ![Airtime utilization](images/portal_guide/portal_stats_airtime.png)
 
-**Airtime utilization** shows the share of time the radio received and sent, by type of packet. Click a bar to see what used the most airtime in that hour. A red dashed line marks a power loss or the start of the data.
+**Airtime utilization** shows the share of time the radio received and sent, by type of packet. Click a bar to see what used the most airtime in that hour. A red dashed line marks a power loss or the start of the data, a grey dashed line a reboot. Point at a line to see why the repeater restarted, e.g. `Brownout (supply voltage too low)`. The **Uptime** tile shows the reason of the last reboot.
 
 ![Top entries by airtime](images/portal_guide/portal_stats_top.png)
 
-**Top entries by airtime** lists the channels, senders and repeaters on the path that used the most airtime. **vs average** compares it with their usual daily airtime. With [other repeaters](#repeater-statistics-of-your-other-repeaters) added, click a row to see its airtime per hour at each of them.
+**Top entries by airtime** lists the channels, senders and repeaters on the path that used the most airtime. **vs average** compares it with their usual daily airtime. With [other repeaters](#repeater-statistics-of-your-other-repeaters) added, click a name, here or under **Airtime above average** (see below), to see its airtime per hour at each of them.
 
 The other sections:
 
 | Section | Shows |
 |---|---|
-| **Sensors** | Sensor values, one sample every 10 minutes |
 | **Airtime above average** | Channels, senders and repeaters that used at least **Ratio** times their usual daily airtime in the last 24 hours, and at least **Min Airtime**. Both are set in the **Stats** section of the Settings tab. A monitored node is shown with the Center's Ratio and Min Airtime |
 | **LoRa logins** | Login requests to this repeater received over LoRa |
 | **Signal and errors** | SNR distribution, RSSI, packets received / sent, duplicates, receive errors, failed transmissions |
 | **Not repeated** | Flood packets this repeater did not repeat, by the setting that stopped them. This shows whether a hop limit actually cuts traffic |
 | **Neighbours** | Repeaters heard directly, with their SNR per hour |
+| **Sensors** | Sensor values, one sample every 10 minutes, see below |
+| **UDP bridge** | While the UDP bridge is on: this repeater's address, packets sent and received, and the other repeaters heard in the last 50 s |
+| **MQTT observer** | While MQTT is on: the broker, the region and the state, e.g. `up`, with the messages sent |
 | **Packets** | The last packets received and sent, see below |
+
+![Sensors on the Stats tab](images/portal_guide/portal_stats_sensors.png)
+
+**Sensors** appears when [I2C sensors](Hardware_Wiring_Guide.md#i2c-sensors-and-cardkb) are connected. Each value has its own box: channel, sensor, what it measures, the latest value and a chart of the range. The repeater takes a sample every 10 minutes; the values are the same as in a telemetry response. Click a box for the full chart with the lowest, average and highest value. A monitored node shows its sensors too.
+
+![UDP bridge on the Stats tab](images/portal_guide/portal_stats_udp_bridge.png)
+
+![MQTT observer on the Stats tab](images/portal_guide/portal_stats_mqtt.png)
 
 ### Packets
 
-The **Packets** section lists the last packets the repeater received and sent, whole, newest first. Press **Load** to fill it; **Auto refresh** adds new packets every 5 seconds.
+The **Packets** section lists the last packets the repeater received and sent, whole, newest first. Press **Load** to fill it; **Auto refresh** adds new packets every 5 seconds. The list shows the newest 500.
 
 | Column | Shows |
 |---|---|
@@ -80,7 +91,9 @@ The **Packets** section lists the last packets the repeater received and sent, w
 | **Info** | The name in an advert, the tag of a trace |
 | **Note** | `dup` heard again, `relayed` / `relay` received and then repeated by this repeater, `own` sent by this repeater itself |
 
-Click a row for the raw packet and its payload in hex, with **Copy raw**. A `Reboot` row marks where the repeater restarted.
+Click a row for the raw packet and its payload in hex, with **Copy raw**. A `Reboot` row marks where the repeater restarted, with the reason when it is known.
+
+**Download CSV** saves every packet the page has loaded since **Load**, also those **Auto refresh** added, one per line: `time`, `direction`, `snr` (dB), `rssi` and `raw` (the whole packet in hex). SNR and RSSI are empty for sent packets.
 
 The repeater keeps 28 KB of packets in RAM (14 KB on the Heltec HT-CT62), so how many depends on their length. The list survives a reboot and a firmware update through the portal, not a power loss. It is not shown for monitored nodes.
 
@@ -109,7 +122,7 @@ The repeater forgets its oldest statistics as new ones come in. To keep them lon
 
 One repeater, the **Center**, can request the statistics of up to 16 of your other repeaters over LoRa and show them on its Stats tab. These are its **Monitored nodes**. A monitored node can be any board, nRF52 included, and must run this firmware.
 
-1. On the Center's Stats tab, enter the monitored node's public key and its admin password in the **Repeaters** section, then press **Add**. The list offers the repeaters heard nearby. The password is sent once to log in and is not stored. **Add** waits for the login over LoRa, up to about a minute, and then shows **Logged in** or why it failed; a repeater whose login fails is not added. Add again with the password to log in to a repeater already in the list.
+1. On the Center's Stats tab, enter the monitored node's public key and its admin password in the **Repeaters** section, then press **Add**. The list offers the repeaters heard nearby. The password is sent once to log in and is not stored. The Center then lowers its own role on that repeater to read-only, so it can only request statistics; if Add shows `login ok, setperm unconfirmed`, add again with the password. **Add** waits for the login over LoRa, up to about a minute, and then shows **Logged in** or why it failed; a repeater whose login fails is not added. Add again with the password to log in to a repeater already in the list.
 2. On the Center's Settings tab, set **Requests to Monitored Repeaters** in the **Stats** section, from `Every hour` to `Every 6 h`.
 
 How the Center asks:
@@ -163,6 +176,18 @@ The [Center](#repeater-statistics-of-your-other-repeaters) sends its time with e
 ![Settings tab](images/portal_guide/portal_settings.png)
 
 The sections depend on the node type and the board. **Save** stores the changes, **Save and reboot** stores them and reboots. A setting that needs a reboot says so.
+
+**Private Key** under Public Info shows the node's identity key. Paste another key and Save to change it: the public key changes too, and the node shows up as a new contact on the mesh. A repeater or room server uses the new key after a reboot, a companion at once.
+
+On a repeater, the **Bridge** section has **ESP-NOW Enabled** and **UDP Enabled**: ticking one clears the other. Leave **UDP Peer IP** blank to reach every repeater on your network. **UDP Port** is 5000 by default and must be the same on both sides.
+
+![Bridge section with UDP on](images/portal_guide/portal_settings_bridge.png)
+
+On a repeater (ESP32 boards, except the Heltec HT-CT62), the **MQTT Observer** section sends every packet the repeater hears, and its own adverts, to an MQTT broker over your own WiFi network. **Broker** fills in the server and the login of meshcore-analyzer.eu, letsmesh.net or meshcoretel.ru. For a broker you host yourself, pick **Other**, type its **Server**, set **Login** to **User and password** and fill in **User** and **Password** (both blank if the broker takes anonymous logins). **Region** is required, usually the IATA code of the nearest airport. Tick **MQTT Enabled** and Save. **State** shows whether it is connected. MQTT and **ESP-NOW Enabled** cannot be on together.
+
+![MQTT Observer section](images/portal_guide/portal_settings_mqtt.png)
+
+On a repeater or room server, the **WiFi STA** section sets your own WiFi network, the one `start ota sta`, the UDP bridge and MQTT join. Leave **Static IP** blank to get the address from the router, or fill in **Static IP**, **Subnet Mask**, **Gateway** and **DNS** together. The changes apply the next time the node joins the network.
 
 **Backup** saves one file with the node's identity (private key), all settings and the passwords. **Restore** loads such a file.
 

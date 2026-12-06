@@ -32,12 +32,16 @@ For the full upstream command reference see [docs/cli_commands.md](https://githu
 | `set gps.hdop <n>` | `n`: `5..250` (HDOP×10, e.g. `20` = HDOP 2.0) | Set how accurate a position must be before GPS reports a valid fix. Lower = stricter/more accurate but may take longer; higher = looser/faster but less precise. Applied immediately and saved. Default: `20` (HDOP 2.0). |
 | `get gps.mode` | — | Show current GNSS constellation selection. *(Heltec V4 / T096 / E213 / V3 / E290 / Wio Tracker L1 / T-Echo only)* |
 | `set gps.mode <n>` | **Heltec V4, Wio Tracker L1, T-Echo:** `1`=GPS `2`=GPS+BDS `3`=GPS+GLO `4`=GPS+BDS+GLO (default `4`) · **T096:** `1`=GPS-L1 `2`=All-sys-L1 `3`=All-sys+QZSS-dual (default `3`) · **E213 / V3 / E290:** `1`=GPS `2`=GPS+BDS `3`=GPS+BDS+GLO+GAL `4`=GPS+BDS+GLO+GAL+QZSS (default `4`; only takes effect on a confirmed ATGM336H-6N module, tested via M5Stack's Unit GPS v1.1) | Select GNSS constellation preset. Saved to flash; takes effect on next GPS on. |
-| `get bridge.type` | — | Show which bridge type this build was compiled with. Returns `espnow` on the ESP32 builds in this release. |
+| `get bridge.type` | — | Show the bridge type: `espnow` or `udp` on ESP32 boards. |
+| `set bridge.type <espnow\|udp>` | `espnow` \| `udp` | ESP32 only. `udp` runs the bridge over your own WiFi network (set with `wifi.ssid` / `wifi.pwd`) and keeps the node joined to it, so the portal stays open while bridging. Repeaters on the same network find each other by themselves. Default: `espnow`. |
 | `get bridge.enabled` | — | Show whether the bridge is currently enabled |
 | `set bridge.enabled <on\|off>` | `on` \| `off` | Enable/disable the bridge. Takes effect immediately — no reboot. |
-| `get bridge.peer` | — | Show this repeater's own address and the one it paired with. The peer shown here must be the self shown on the other repeater — otherwise they are not talking to each other. |
+| `get bridge.peer` | — | ESP-NOW: show this repeater's own address and the one it paired with. The peer shown here must be the self shown on the other repeater — otherwise they are not talking to each other. UDP: show the peer address set with `set bridge.peer`, or `off`. |
+| `set bridge.peer <ip>\|off` | `ip`: IPv4 address \| `off` | UDP only. Send to this one repeater instead of every repeater on your network, e.g. one on another network reached through a VPN between the two routers. Set it on both repeaters. Default: `off`. |
+| `get bridge.port` / `set bridge.port <n>` | `n`: `1..65535` | UDP only. The UDP port, the same on both sides. Default: `5000`. |
+| `get bridge.status` | — | UDP only. Show this repeater's address, packets sent / received / failed, and the other repeaters heard in the last 50 s, e.g. `> self 192.168.1.68:5000 tx 12 rx 9 drop 0 peers 1: 192.168.1.36 4s`. |
 | `get bridge.channel` | — | Show the WiFi channel the bridge uses |
-| `set bridge.channel <n>` | `n`: `1..14` | Set the WiFi channel. Must match on both sides of the bridge. Default: `1`. |
+| `set bridge.channel <n>` | `n`: `1..14` | ESP-NOW only. Set the WiFi channel. Must match on both sides of the bridge. Default: `1`. |
 | `get bridge.secret` | — | Show the shared secret used to obfuscate bridge traffic |
 | `set bridge.secret <text>` | `text` | Set the shared secret used to obfuscate bridge traffic. Must match on both sides of the bridge. |
 | `get bridge.tx` | — | Show the ESP-NOW bridge 2.4 GHz TX power in dBm, with the accepted range |
@@ -51,9 +55,23 @@ For the full upstream command reference see [docs/cli_commands.md](https://githu
 | `set wifi.ssid <ssid>` | `ssid`: max 32 chars | Set the WiFi network used by `start ota sta`. Saved. ESP32 only. |
 | `get wifi.pwd` | — | Show its password. Alias: `get wifi.password`. ESP32 only. |
 | `set wifi.pwd <password>` | `password`: max 64 chars | Set its password. Saved. Alias: `set wifi.password`. ESP32 only. |
+| `get wifi.static` | — | Show the static IP, mask, gateway and DNS, or `off` when the router gives the address. ESP32 only. |
+| `set wifi.static <ip> <mask> <gateway> <dns>` | All four, IPv4 addresses separated by spaces | Use a fixed IP on the network of `wifi.ssid`, e.g. `set wifi.static 192.168.1.50 255.255.255.0 192.168.1.1 192.168.1.1`. Used from the next `start ota sta`. Saved. ESP32 only. |
+| `set wifi.static off` | — | Let the router give the address again. ESP32 only. |
 | `wifi scan` | — | List the WiFi networks the node hears, strongest first, with signal and channel, e.g. `*HomeWiFi -53 ch7, Neighbor -71 ch1`. The network set in `wifi.ssid` comes first, marked `*`, or shows as `not seen`. ESP32 only. |
 | `stop ota` | — | Close the portal without a reboot. Refused while a firmware upload runs. ESP32 only. |
-| `get ota` | — | Show whether the portal runs, e.g. `> sta 192.168.1.57, closes in 412 s` (on your own WiFi network), `> ap 192.168.4.1, keeps running` (on the `MeshCore-OTA` hotspot) or `> off`. ESP32 only. |
-| `get ota.idle` | - | Show the current idle timeout for OTA in STA mode. |
-| `set ota.idle <1..240 min>\|off` | - | Set the idle timeout (in minutes) after the last open page is closed. `off` keeps running on a Wi-Fi network (start ota sta). The MeshCore-OTA AP (start ota) still closes after 10 minutes. |
+| `get ota` | — | Show whether the portal runs, e.g. `> sta 192.168.1.57, keeps running` (on your own WiFi network with `ota.idle off`), `> ap 192.168.4.1, closes in 412 s` (on the `MeshCore-OTA` hotspot), `> sta joining, keeps running` (still joining your WiFi network after a reboot), `> ap 192.168.4.1, receiving firmware` (an upload in progress) or `> off`. ESP32 only. |
+| `get ota.idle` | — | Show the portal idle timeout in minutes, or `off`. ESP32 only. |
+| `set ota.idle <min>\|off` | `min`: `1..240` \| `off` | Close the portal after `min` minutes with no web request, on both the `MeshCore-OTA` hotspot (`start ota`) and your own WiFi network (`start ota sta`). Until someone logs in, the portal waits at least 10 minutes. `off` keeps the portal running on your own WiFi network and starts it again after a reboot; the `MeshCore-OTA` hotspot still closes after 10 minutes. `off` is refused while the ESP-NOW bridge is on; while the UDP bridge or MQTT is on it stays `off`. Saved. Default: `10`. ESP32 only. |
+| `get mqtt` | — | Show the MQTT observer state and the counts since boot, e.g. `> up, sent 1520, skipped 0, failed 0`. States: `off`, `needs mqtt.server and mqtt.iata`, `waiting for WiFi`, `waiting for the clock`, `connecting`, `up`, `retry in 40s`. `skipped`: packets heard faster than they could be sent. Repeater on ESP32 boards except the Heltec HT-CT62, like every `mqtt` command below. |
+| `set mqtt <on\|off>` | `on` \| `off` | Send every packet the repeater hears, and its own adverts, to the MQTT broker, over your own WiFi network (set with `wifi.ssid` / `wifi.pwd`). While it is on, the repeater stays joined to that network and `ota.idle` stays `off`. Refused while the ESP-NOW bridge is on. Default: `off`. |
+| `set mqtt.preset <name>` | `analyzer-eu` \| `letsmesh-eu` \| `letsmesh-us` \| `meshcoretel` | Fill in the server and the login of a known broker: meshcore-analyzer.eu, letsmesh.net (EU or US), meshcoretel.ru. |
+| `get mqtt.server` / `set mqtt.server <uri>` | `mqtt://`, `mqtts://`, `ws://` or `wss://` + `host[:port][/path]` | Broker address, max 95 chars, e.g. `wss://mqtt.example.org:443/mqtt`. |
+| `get mqtt.auth` / `set mqtt.auth <jwt\|user>` | `jwt` \| `user` | `jwt`: log in with a token signed by the node's key, as meshcore-analyzer.eu and letsmesh.net ask. `user`: `mqtt.user` and `mqtt.pwd`, or none when they are blank. Default: `user`. |
+| `get mqtt.user` / `set mqtt.user <name>\|off` | max 32 chars | User name for `mqtt.auth user`. |
+| `get mqtt.pwd` / `set mqtt.pwd <password>\|off` | max 64 chars | Password for `mqtt.auth user`. `get` only shows whether one is set. |
+| `get mqtt.owner` / `set mqtt.owner <key>\|off` | 64 hex digits | Optional for `jwt`: the owner's public key, which some networks use to link the repeater to you. |
+| `get mqtt.email` / `set mqtt.email <address>\|off` | max 64 chars | Optional for `jwt`: the owner's email. |
+| `get mqtt.iata` / `set mqtt.iata <code>` | 2..8 letters or digits | Region code in the topics, usually the IATA code of the nearest airport, e.g. `SGN`. Nothing is sent until it is set. |
+| `get mqtt.interval` / `set mqtt.interval <min>` | `1..60` | Minutes between status messages (online, battery, uptime, packet counts). Default: `5`. |
 | `stats-save` | — | Save the statistics, neighbours and packet list kept in RAM to flash, so that they survive a power loss or a flash over USB. Replies `OK - <size> B` when done. Takes 6-8 s, in which the repeater does not relay. A firmware update through the portal does it by itself. ESP32 only. **Repeater only.** |

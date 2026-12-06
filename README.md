@@ -1,5 +1,5 @@
 # MeshCore Low Power Firmware
-MeshCore firmware built for multi-day off-grid operation. Deep power optimization, a full on-device UI that connects over BLE, WiFi or USB — or runs standalone with no phone — plus advanced radio and network controls.
+MeshCore firmware built for multi-day off-grid operation, with deep power optimization and advanced radio and network controls. Companions get a full on-device UI that connects over BLE, WiFi or USB — or runs standalone, no phone needed. Repeaters get a web portal with in-depth statistics for themselves and up to 16 other repeaters — plus mesh bridging over WiFi and MQTT.
 
 **Supported devices:** 
 - Heltec WiFi LoRa 32 V3, WSL3
@@ -42,6 +42,60 @@ MeshCore firmware built for multi-day off-grid operation. Deep power optimizatio
 - [License](#license)
 
 ## What's New
+
+### v1.19_1206
+
+- **New: bridge over your WiFi network.** *(Repeater — ESP32 boards)*
+
+  The bridge can now run over UDP on the WiFi network of `start ota sta` instead of ESP-NOW, so the portal stays open while bridging. Turn it on with **UDP Enabled** on the Settings tab or `set bridge.type udp`. Repeaters on the same network find each other by themselves; `set bridge.peer <ip>` reaches one on another network, e.g. through a VPN between the two routers. The Stats tab lists the repeaters heard. See [Repeater CLI Commands](Repeater_CLI_Commands.md) and [Portal Guide](Portal_Guide.md#settings-tab).
+
+- **New: MQTT observer.** *(Repeater — ESP32 boards, except the Heltec HT-CT62)*
+
+  The repeater can send every packet it hears, and its own adverts, to an MQTT broker over your own WiFi network, so it shows up as an observer on networks such as meshcore-analyzer.eu and letsmesh.net, or on a broker you host yourself. Off by default. Pick a known broker with `set mqtt.preset`, or your own with `set mqtt.server`, `set mqtt.user` and `set mqtt.pwd`; set the region with `set mqtt.iata`, then `set mqtt on`. The same fields are in the **MQTT Observer** section of the Settings tab, and the commands also work from the app. See [Repeater CLI Commands](Repeater_CLI_Commands.md) and [Portal Guide](Portal_Guide.md#settings-tab).
+
+- **New: WiFi signal on the Stats tab.** *(Repeater — ESP32 boards)*
+
+  On your own WiFi network (`start ota sta` or the UDP bridge), the Stats tab shows the WiFi signal in dBm, the network name, the channel and the IP address. See [Portal Guide](Portal_Guide.md#repeater-stats-tab).
+
+- **New: WiFi settings and a static IP for your WiFi network.** *(Repeater, Room Server — ESP32 boards)*
+
+  The **WiFi STA** section of the Settings tab sets the network, its password and an optional static IP for `start ota sta`, the UDP bridge and MQTT. Over the CLI: `set wifi.static <ip> <mask> <gateway> <dns>`, or `set wifi.static off` to get the address from the router again. See [Repeater CLI Commands](Repeater_CLI_Commands.md) and [Portal Guide](Portal_Guide.md#settings-tab).
+
+- **New: why the repeater rebooted, on the Stats tab.** *(Repeater — ESP32 boards)*
+
+  The **Uptime** tile and the new grey dashed reboot line of the airtime chart show why the repeater rebooted, e.g. `Brownout (supply voltage too low)` or `Software reset`. See [Portal Guide](Portal_Guide.md#repeater-stats-tab).
+
+- **New: download the packet list.** *(Repeater — ESP32 boards)*
+
+  **Download CSV** in the Packets section of the Stats tab saves the packets the page has loaded: time, direction, SNR, RSSI and the raw packet in hex. With **Auto refresh** on, the file holds every packet since **Load**, while the list shows the newest 500. See [Portal Guide](Portal_Guide.md#packets).
+
+- **New: change the private key on the portal.** *(Companion, Repeater, Room Server — ESP32 boards)*
+
+  **Private Key** in the Public Info section of the Settings tab shows the node's identity key. Paste another key and Save to change it, without a backup file. A repeater or room server uses the new key after a reboot, a companion at once. See [Portal Guide](Portal_Guide.md#settings-tab).
+
+- **New: reset a forgotten BLE PIN over USB.** *(Companion — boards with no display)*
+
+  Connect USB, reset the node and open a serial terminal at 115200 within 30 seconds. Press Enter and `========= CLI Rescue =========` appears. Type `set pin <6 digits>`, or `set pin 0` for the default `123456`, then `reboot`. The other TerminalCLI commands work there too. See [TerminalCLI Commands](Companion_TerminalCLI_Commands.md#forgotten-ble-pin).
+
+- **Changed: the LED blinks when the 5-second button hold returns the node to BLE.** *(Companion — boards with an LED and no display)*
+
+  After 5 seconds the LED blinks 5 times; let go of the button and the node restarts in BLE mode.
+
+- **Changed: a short Idle Close no longer closes the portal before you log in.** *(Repeater, Room Server — ESP32 boards)*
+
+  Until someone logs in, the portal waits at least 10 minutes, whatever **Idle Close** (`ota.idle`) is set to. With a value under 10, the portal could close before the page was opened and the password typed.
+
+- **Changed: the Stats tab loads faster.** *(Repeater — ESP32 boards)*
+
+  The 14 days and All views, a Monitored node and **Export JSON** load up to three times faster when the repeater holds many days of statistics.
+
+- **Fix: a monitored node showed as the Center on the Stats tab.** *(Repeater — ESP32 boards)*
+
+  Picking a Monitored node now shows its own charts and figures. Since v1.18_1129, a node the Center had held for less than a day was shown with the **Center** badge, empty charts and an Uptime of `NaN`.
+
+- **Fix: `start ota sta` ignored the static IP.** *(Companion — ESP32 boards)*
+
+  `start ota sta` now joins your WiFi network with the IP set by `set wifi.static`, and the reply gives that address, e.g. `Open http://192.168.1.100 or http://meshcore-xxxx.local`. Since v1.18_1114, the node took an address from the router instead.
 
 ### v1.18_1129
 
@@ -126,48 +180,6 @@ MeshCore firmware built for multi-day off-grid operation. Deep power optimizatio
 - **New: display on Vision Master E213 V1.0 and Wireless Paper V1.1.** *(Companion, Repeater, Room Server)*
 
   These units have an older e-ink panel, and the firmware ran on them without the display. It now detects the panel at boot and drives it.
-
-### v1.18_1114
-
-> **Important fix, update recommended for ESP32 boards on v1.18_1018, v1.18_1025, v1.18_1031 or v1.18_1107:** *(Companion, Repeater, Room Server)* after OTA or a connection mode change, the node could keep drawing high current until the RESET button was pressed. The WiFi / Bluetooth radio is now shut down properly when the node restarts. In those versions, a restart while WiFi or Bluetooth was on, such as the end of OTA, `reboot` during OTA, or a companion's switch from WiFi or BLE to USB, left the radio powered: a Heltec V4 repeater drew about 32 mA instead of 4.4 mA until the RESET button was pressed or the power removed. Updating over OTA from these versions clears it, no RESET needed.
-
-- **New device: Seeed Wio Tracker L1, L1 Pro and L1 Lite.** *(Companion, Repeater, Room Server)*
-
-  One set of `WioTrackerL1_*.uf2` images serves all three: the L1 and L1 Pro with their 1.3" OLED, and the L1 Lite, which has no display and runs without one. The joystick is built in and always on, with the Menu button as Back, and the Grove port takes I2C sensors or a CardKB. Flash like the other nRF52 boards (see [Installation](#installation)).
-
-  **Not yet tested on hardware:** the port is built from the other devices this firmware supports.
-
-- **New: 5-way joystick on Heltec V4, E213, E290 and Waveshare LR1121.** *(Companion)*
-
-  The joystick and on-screen keyboard now work on these boards too. On the E213 and E290, the second button is Back while the joystick is on. See [wiring](Hardware_Wiring_Guide.md#5-way-joystick).
-
-- **New: send emoji from the node.** *(Companion)*
-
-  Turn on **Emoji** in Settings → Input Languages. In the message editor, Tab with the CardKB, or the `EMO` key on the on-screen keyboard, shows a grid of emoji: the top row types at once, the other keys open a row of similar ones. See [Display Guide](Companion_Display_Guide.md#on-screen-keyboard).
-
-- **New: favourites on the Location Radar.** *(Companion)*
-
-  **Source** → **Faves** shows only your favourite contacts, to keep an eye on a group. The top left shows how long ago the selected contact's position was received. See [Display Guide](Companion_Display_Guide.md#location-radar-screen).
-
-- **New: direct messages from the node are retried.** *(Companion)*
-
-  A direct message sent from the display is tried up to 5 times, the last time by flood, as the app does. The screen shows each try and whether it goes direct or by flood, e.g. `Retry 2/5 direct...`.
-
-- **New: OTA over your own WiFi network.** *(Companion, Repeater, Room Server — ESP32 boards)*
-
-  `start ota sta`, or **Start OTA STA** in the companion's Settings, runs the update on the WiFi network set with `wifi.ssid` / `wifi.pwd` instead of the `MeshCore-OTA` hotspot. The repeater's reply, or the companion's screen, gives the address to open. Both OTA modes also answer at a `.local` name: `meshcore.local` on the hotspot, `meshcore-xxxx.local` on your own network. On the companion, any button press leaves OTA. `wifi scan` lists the networks a repeater or room server hears. See [Repeater CLI](Repeater_CLI_Commands.md) and [Display Guide](Companion_Display_Guide.md).
-
-- **Improved: lower idle current with BLE off.** *(Companion — ESP32 boards)*
-
-  Turning **BLE** off in Settings now shuts Bluetooth down completely, so a node used on its own without the app lasts longer on battery. Idle current with BLE off, SX1262 Boosted Gain off and RX Duty Cycle on, previous release → this release: Heltec V4.3 8.06 mA → 4.48 mA, Heltec V3 4.06 mA → 3.83 mA.
-
-- **New: page icons in the header.** *(Companion)*
-
-  Each page shows its icon at the top left instead of its name, leaving more room in the header for status icons. A new icon shows when Bluetooth is off. See [Display Guide](Companion_Display_Guide.md#home-screen-pages).
-
-- **New: set the time zone, date and time on the node.** *(Companion)*
-
-  Settings → General has **Timezone**, **Date** and **Time**, so the clock can be set without the app or GPS. Pick the time zone first, then enter the local date and time. See [Display Guide](Companion_Display_Guide.md#date-and-time-screen).
 
 See [CHANGELOG.md](CHANGELOG.md) for all earlier releases.
 

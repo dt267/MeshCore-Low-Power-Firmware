@@ -7,6 +7,16 @@ The same commands also work on the app's **Command Line** screen. That screen sh
 
 <img height="600" alt="Screenshot 2026-03-19 at 9 38 13 PM" src="https://github.com/user-attachments/assets/c1df229f-5eed-43b8-abdb-906c3c864a62" />
 
+## Forgotten BLE PIN
+
+On a board with no display:
+
+1. If the node is in USB or WiFi mode, hold the user button for 5 seconds (the LED blinks 5 times on boards that have one), then let go. The node restarts in BLE mode.
+2. Connect USB, reset the node and open a serial terminal at 115200 within 30 seconds.
+3. Press Enter. `========= CLI Rescue =========` appears.
+4. Type `set pin <6 digits>`, or `set pin 0` for the default `123456`, then `reboot`.
+
+The other commands below work there too.
 
 ## Command Reference
 
@@ -55,7 +65,7 @@ The same commands also work on the app's **Command Line** screen. That screen sh
   | `set tx <dBm>` | `dBm`: integer | Set transmit power in dBm. Saved and applied immediately. |  
   | `radio on` / `radio off` | — | Turn the LoRa radio on or off, same as **Settings → LoRa Radio**. Off: nothing is sent or received. A restart turns it back on. |
   | `start ota` | — | Start OTA firmware update. On ESP32: connect to Wi-Fi `MeshCore-OTA`, then go to `192.168.4.1` or `meshcore.local` (opens the config portal). On nRF52: enters BLE DFU mode. |
-  | `start ota sta` | — | Start OTA on your own WiFi network (set with `wifi.ssid` / `wifi.password`) instead of the `MeshCore-OTA` hotspot. The reply comes before the node joins, e.g. `Starting OTA STA: joining WiFi 'HomeWiFi'. Open http://meshcore-xxxx.local in ~30 s; if it fails, the node restarts.`, where `xxxx` is the first 2 bytes of the node's public key. The screen shows the channel, signal and IP once joined, or why the join failed. ESP32 only. |
+  | `start ota sta` | — | Start OTA on your own WiFi network (set with `wifi.ssid` / `wifi.password`) instead of the `MeshCore-OTA` hotspot. The reply comes before the node joins, e.g. `Starting OTA STA: joining WiFi 'HomeWiFi'. Open http://meshcore-xxxx.local in ~30 s; if it fails, the node restarts.`, where `xxxx` is the first 2 bytes of the node's public key. With `wifi.static` set, the node uses that IP and the reply gives it too: `Open http://192.168.1.100 or http://meshcore-xxxx.local`. The screen shows the channel, signal and IP once joined, or why the join failed. ESP32 only. |
   | `get repeat` | — | Show whether repeat mode is `on` or `off`, and the current frequency |
   | `set repeat on` | — | Enable repeat mode |
   | `set repeat off` | — | Disable repeat mode |
@@ -122,9 +132,9 @@ The same commands also work on the app's **Command Line** screen. That screen sh
   | `set wifi.ssid <ssid>` | `ssid`: network name (max 32 chars) | Set the WiFi SSID for WiFi mode and `start ota sta`. Saved to flash. |
   | `get wifi.password` | — | Show the WiFi password configured for WiFi mode and `start ota sta`. Alias: `get wifi.pwd` |
   | `set wifi.password <password>` | `password`: max 64 chars | Set the WiFi password for WiFi mode and `start ota sta`. Saved to flash. Leave blank or omit for open networks. Alias: `set wifi.pwd` |
-  | `get wifi.static` | — | Show static IP and subnet configured for WiFi mode, or `DHCP` if none is set |
-  | `set wifi.static <ip> [subnet]` | `ip`: e.g. `192.168.1.100`; `subnet`: e.g. `255.255.255.0` (optional, default `255.255.255.0`) | Set a static IP for WiFi mode. Saved to flash; takes effect after next reboot into WiFi mode. If subnet is omitted, the previously saved subnet is kept. Example: `set wifi.static 192.168.1.100` or `set wifi.static 192.168.1.100 255.255.255.0`. Alias: `set wifi.ip` |
-  | `clear wifi.static` | — | Remove static IP; the node will use DHCP on next boot in WiFi mode. Alias: `clear wifi.ip` |
+  | `get wifi.static` | — | Show static IP and subnet configured for WiFi mode and `start ota sta`, or `DHCP` if none is set |
+  | `set wifi.static <ip> [subnet]` | `ip`: e.g. `192.168.1.100`; `subnet`: e.g. `255.255.255.0` (optional, default `255.255.255.0`) | Set a static IP for WiFi mode and `start ota sta`. Saved to flash; takes effect after next reboot into WiFi mode or the next `start ota sta`. If subnet is omitted, the previously saved subnet is kept. Example: `set wifi.static 192.168.1.100` or `set wifi.static 192.168.1.100 255.255.255.0`. Alias: `set wifi.ip` |
+  | `clear wifi.static` | — | Remove static IP; the node will use DHCP on next boot in WiFi mode and on the next `start ota sta`. Alias: `clear wifi.ip` |
   | `get portal.password` | — | Show the config portal login password, or `(none)` if none is set. Alias: `get portal.pwd` |
   | `set portal.password <password>` | `password`: max 32 chars | Set the config portal login password. When set, the browser must log in before accessing the portal. Saved to flash. Alias: `set portal.pwd` |
   | `clear portal.password` | — | Remove the portal password; the portal becomes accessible without login. Alias: `clear portal.pwd` |
