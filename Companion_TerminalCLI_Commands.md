@@ -9,9 +9,7 @@ The same commands also work on the app's **Command Line** screen. That screen sh
 
 ## Forgotten BLE PIN
 
-On a board with no display:
-
-1. If the node is in USB or WiFi mode, hold the user button for 5 seconds (the LED blinks 5 times on boards that have one), then let go. The node restarts in BLE mode.
+1. If the node is in USB or WiFi mode, return it to BLE mode. With a display: **Connection Mode** on the [Settings page](Companion_Display_Guide.md#settings-page). With no display: hold the user button for 5 seconds (the LED blinks 5 times on boards that have one), then let go. The node restarts in BLE mode.
 2. Connect USB, reset the node and open a serial terminal at 115200 within 30 seconds.
 3. Press Enter. `========= CLI Rescue =========` appears.
 4. Type `set pin <6 digits>`, or `set pin 0` for the default `123456`, then `reboot`.
@@ -36,8 +34,11 @@ The other commands below work there too.
   | `set name <text>` | `text`: max 31 chars | Set the node name. The characters `[` `]` `\` `:` `,` `?` `*` are rejected. Saved to flash. |
   | `set pin <n>` | `n`: 6-digit BLE pairing pin, or `0` for the built-in default | Set the BLE pairing pin. Saved to flash; takes effect on the next reboot. `0` restores the compiled-in default, which on a board with a display is a new random pin each session. |
   | `get ble.name` / `set ble.name [text]` | `text`: max 31 chars, omit for the default | Set the BLE name (default `MeshCore-<node name>`). Takes effect on the next reboot. |
+  | `get screenoff` / `set screenoff <time>` | `15s` \| `3min` \| `never` | How long the screen stays on after a button press, on OLED and TFT screens. Saved to flash, applies at once. Same as Settings → **Screen Off**. Without a display, replies `ERR: no display on this board`. |
+  | `get msg.persist` / `set msg.persist on\|off` | `on` \| `off` | ESP32 boards only. `on` keeps up to 1,000 messages in flash, depending on the free SPIFFS space, so they survive a power cut and the RESET button. Replies `on, N messages` or `off`; `Error: not enough flash for Message Persist` when there is no room. Same as Settings → **Message Persist**. |
+  | `get binary.msg` / `set binary.msg keep\|drop` | `keep` \| `drop` | `drop` (default): channel data the node cannot read is not kept or shown, and only an app connected at that moment receives it. `keep`: it is stored for your app to fetch later and shows as `[data] <binary>`. Same as Settings → **Binary Message**. |
   | `get buzzer` / `set buzzer on\|off` | `on` \| `off` | Boards with a buzzer only. `off` mutes the notification tones. Saved to flash, applies at once. Same as Settings → **Buzzer**. |
-  | `get joystick` / `set joystick on\|off` | `on` \| `off` | ProMicro, Heltec V3, V4, WSL3, E213, E290, T096, EoRa-HUB and Waveshare LR1121 only. Turns the [5-way joystick](Companion_Display_Guide.md#5-way-joystick) on or off. Saved to flash, applies at once, without the five-button check of Settings → **Joystick**. Without a display, replies `ERR: no display on this board`. |
+  | `get joystick` / `set joystick on\|off` | `on` \| `off` | ProMicro, Heltec V3, V4, WSL3, E213, E290, T096, T114, EoRa-HUB and Waveshare LR1121 only. Turns the [5-way joystick](Companion_Display_Guide.md#5-way-joystick) on or off. Saved to flash, applies at once, without the five-button check of Settings → **Joystick**. Without a display, replies `ERR: no display on this board`. |
   | `clock` | — | Show the current UTC date and time |
   | `clock sync` | — | Set the clock from the timestamp of the command itself, i.e. the clock of the phone that sent it. Refused if that clock is older than the firmware build date. |
   | `gps` | — | Show GPS status: enabled/disabled, fix status, satellite count |
@@ -49,8 +50,8 @@ The other commands below work there too.
   | `set gps.minsat <n>` | `n`: `4..24` | Set how many satellites GPS needs before reporting a valid fix. Higher = more reliable, but may take longer to get one. Applied immediately and saved. Default: `6`. |
   | `get gps.hdop` | — | Show the accuracy threshold (HDOP ×10 — lower number means stricter/more accurate) GPS requires before reporting a valid fix |
   | `set gps.hdop <n>` | `n`: `5..250` (HDOP×10, e.g. `20` = HDOP 2.0) | Set how accurate a position must be before GPS reports a valid fix. Lower = stricter/more accurate but may take longer; higher = looser/faster but less precise. Applied immediately and saved. Default: `20` (HDOP 2.0). |
-  | `get gps.mode` | — | Show current GNSS constellation selection. *(Heltec V4 / T096 / E213 / V3 / E290 / Wio Tracker L1 / T-Echo only)* |
-  | `set gps.mode <n>` | **Heltec V4, Wio Tracker L1, T-Echo:** `1`=GPS `2`=GPS+BDS `3`=GPS+GLO `4`=GPS+BDS+GLO (default `4`) · **T096:** `1`=GPS-L1 `2`=All-sys-L1 `3`=All-sys+QZSS-dual (default `3`) · **E213 / V3 / E290:** `1`=GPS `2`=GPS+BDS `3`=GPS+BDS+GLO+GAL `4`=GPS+BDS+GLO+GAL+QZSS (default `4`; only takes effect on a confirmed ATGM336H-6N module, tested via M5Stack's Unit GPS v1.1) | Select GNSS constellation preset. Saved to flash; takes effect on next GPS on. |
+  | `get gps.mode` | — | Show current GNSS constellation selection. *(Heltec V4 / T096 / T114 / E213 / V3 / E290 / Wio Tracker L1 / T-Echo only)* |
+  | `set gps.mode <n>` | **Heltec V4, T114, Wio Tracker L1, T-Echo:** `1`=GPS `2`=GPS+BDS `3`=GPS+GLO `4`=GPS+BDS+GLO (default `4`) · **T096:** `1`=GPS-L1 `2`=All-sys-L1 `3`=All-sys+QZSS-dual (default `3`) · **E213 / V3 / E290:** `1`=GPS `2`=GPS+BDS `3`=GPS+BDS+GLO+GAL `4`=GPS+BDS+GLO+GAL+QZSS (default `4`; only takes effect on a confirmed ATGM336H-6N module, tested via M5Stack's Unit GPS v1.1) | Select GNSS constellation preset. Saved to flash; takes effect on next GPS on. |
   | `get radio` | — | Show current radio parameters as `freq,bw,sf,cr` — frequency (MHz), bandwidth (kHz), spreading factor, coding rate |
   | `set radio <freq>,<bw>,<sf>,<cr>` | `freq`: MHz `150..2500`; `bw`: kHz, exact chip step only — **SX1262:** `7.8` `10.4` `15.6` `20.8` `31.25` `41.7` `62.5` `125` `250` `500` · **LR1121:** `62.5` `125` `250` `500`, plus `203.125` `406.25` `812.5` above 1 GHz; `sf`: `5..12`; `cr`: `5..8` | Set all four at once, **comma-separated** (no spaces). Saved and applied without a reboot. Example: `set radio 869.525,250,10,5` |
   | `get radio.custom` | — | List your radio presets C1..C5 as `C1: freq,bw,sf,cr name`; an unused slot shows `C1: empty` |
@@ -76,6 +77,7 @@ The other commands below work there too.
   | `set adc.multiplier <value>` | `value`: decimal, e.g. `2.000` | Set battery voltage calibration multiplier. Use `0` to reset to default (HT-CT62, XIAO S3 Wio: no default, `0` turns battery reading off). |
   | `get bat.cfg` | — | Show the battery thresholds in effect as `<cutoff>,<max>` in volts. |
   | `set bat.cfg <cutoff>,<max>` | two values in volts (decimal point, e.g. `3.4`), **comma-separated**; `0` in either slot = board default | `cutoff`: the node deep-sleeps below it (default `3.4` on most boards, keeps ~10 % of the charge in reserve so deep sleep can keep checking the battery; settable down to `2.9` for headroom on other battery chemistries) and wakes on its own once the battery has recovered above it; `max`: the pack's full-charge voltage, up to `5.5`. Batteries other than Li-ion / LiPo are used at your own risk. Example for 2S LTO: `set bat.cfg 4.4,5.4`. |
+  | `get bat.wake` / `set bat.wake on\|off` | `on` \| `off` | Heltec T114 only. `on` (default): the node wakes on its own from low-battery sleep once the battery recovers. On a T114 V2.0, staying ready for this wake draws about 0.5 mA during the sleep; with `off` the board sleeps without it. Saved and applied immediately. |
   | `get txdelay` | — | Show flood relay jitter window scale factor (default `0.50`) |
   | `set txdelay <value>` | `value`: decimal `0..10`, e.g. `2.0` | Set flood relay jitter window scale. Higher = wider window = fewer collisions but higher latency. |
   | `get direct.txdelay` | — | Show direct relay jitter window scale factor (default `0.20`) |
@@ -110,11 +112,11 @@ The other commands below work there too.
   | `set loc.<N> <name> <lat> <lon>` | `N`: 0–9; name may contain spaces; lat/lon come last | Save a GPS location to slot N (0-based, the same number the display shows). Example: `set loc.0 Base camp 10.7769 106.7009` |
   | `del loc.<N>` | `N`: 0–9 | Clear saved location at slot N (0-based) |
   | `del loc.all` | — | Clear all saved location slots |
-  | `get theme` | — | Show the display theme: `dark` or `light`. *(color TFT: Heltec T096)* |
-  | `set theme <theme>` | `dark` \| `light` | Switch the display theme, same as **Settings → Theme**. Applied immediately and saved. *(color TFT: Heltec T096)* |
-  | `get color` | — | Show the color of each screen region in the theme on screen. A `*` marks a color you set; the others are the theme's defaults. Example: `> light: header 008000* nav f88000 footer f88000 clock 0000ff data f88000 alert ff0000 text 000000 bg ffffff` *(color TFT: Heltec T096)* |
-  | `set color.<region> <color>` | `region`: `header` (top row) · `nav` (page dots, scroll arrows, selection) · `footer` (bottom status line) · `clock` (big clock on the Home page) · `data` (readings on the Radio, GPS and Sensors pages) · `alert` (Low Battery screen) · `text` (all other text) · `bg` (background); `color`: hex `rrggbb`, e.g. `ff6400` (a leading `#` is accepted), or `default` | Set the color of one region in the theme on screen; Dark and Light keep their own colors. Applied immediately and saved. `default` returns that region to the theme's color. The T096 screen shows mid-level colors much darker than a computer monitor does (`800000` looks almost black), so choose colors by looking at the device. *(color TFT: Heltec T096)* |
-  | `set color.reset` | — | Return every region of the theme on screen to its default color *(color TFT: Heltec T096)* |
+  | `get theme` | — | Show the display theme: `dark` or `light`. *(color TFT: Heltec T096, T114)* |
+  | `set theme <theme>` | `dark` \| `light` | Switch the display theme, same as **Settings → Theme**. Applied immediately and saved. *(color TFT: Heltec T096, T114)* |
+  | `get color` | — | Show the color of each screen region in the theme on screen. A `*` marks a color you set; the others are the theme's defaults. Example: `> light: header 008000* nav f88000 footer f88000 clock 0000ff data f88000 alert ff0000 text 000000 bg ffffff` *(color TFT: Heltec T096, T114)* |
+  | `set color.<region> <color>` | `region`: `header` (top row) · `nav` (page dots, scroll arrows, selection) · `footer` (bottom status line) · `clock` (big clock on the Home page) · `data` (readings on the Radio, GPS and Sensors pages) · `alert` (Low Battery screen) · `text` (all other text) · `bg` (background); `color`: hex `rrggbb`, e.g. `ff6400` (a leading `#` is accepted), or `default` | Set the color of one region in the theme on screen; Dark and Light keep their own colors. Applied immediately and saved. `default` returns that region to the theme's color. The T096 screen shows mid-level colors much darker than a computer monitor does (`800000` looks almost black), so choose colors by looking at the device. *(color TFT: Heltec T096, T114)* |
+  | `set color.reset` | — | Return every region of the theme on screen to its default color *(color TFT: Heltec T096, T114)* |
   | `set ch.hops <channel> <N>` | `channel`: channel name; `N`: 1..max | Limit outgoing messages on the channel to at most N hops. Channel names with spaces are supported. |
   | `set ch.hops <channel> off` | `channel`: channel name | Remove the hop limit for the channel |
   | `get ch.hops <channel>` | `channel`: channel name (spaces allowed) | Show current hop limit for the channel |

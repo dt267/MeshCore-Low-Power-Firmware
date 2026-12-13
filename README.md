@@ -18,6 +18,7 @@ MeshCore firmware built for multi-day off-grid operation, with deep power optimi
 - Seeed Wio Tracker L1 and L1 Pro (1.3" OLED), L1 Lite (no display), L1 E-Ink (2.13" e-ink)\*
 - RAK3401 WisBlock with the RAK13302 1 W LoRa module, ported from the RAK4631\*
 - LilyGO T-Echo, T-Echo Plus (1.54" e-ink)\*
+- Heltec Mesh Node T114 (with or without 1.14" TFT display)\*
 - ...
 
 \* The developer has no unit of these devices: they are not tested or power-profiled by the developer.
@@ -42,6 +43,58 @@ MeshCore firmware built for multi-day off-grid operation, with deep power optimi
 - [License](#license)
 
 ## What's New
+
+### v1.19_1213
+
+- **New: Web Flasher.** *(Companion, Repeater, Room Server)*
+
+  Install the firmware from the browser at [dt267.github.io/lpf-web-flasher](https://dt267.github.io/lpf-web-flasher/): pick the board, firmware and version, connect the board over USB, then press **Install**. It can also set the LoRa network right after the install. See [Web Flasher](#web-flasher).
+
+- **New device: Heltec Mesh Node T114.** *(Companion, Repeater, Room Server)*
+
+  `Heltec_t114_*.uf2` images for the T114 V2.0 and V2.1, with or without the 1.14" TFT display. Flash like the other nRF52 boards (see [Installation](#installation)).
+
+  Like the other nRF52 boards, the T114 wakes on its own from low-battery sleep once the battery recovers. On a V2.0 board, staying ready for this wake draws about 0.5 mA during the sleep; with `set bat.wake off` the board sleeps without it.
+
+  **Not yet tested on hardware:** the port is built from the Heltec T096 support.
+
+- **New: `set screenoff`, and Screen Off on the repeater and room server.** *(Companion, Repeater, Room Server — OLED and TFT screens)*
+
+  `set screenoff 15s|3min|never` sets how long the screen stays on after a button press. On a companion it is the same setting as Settings → **Screen Off**. A repeater or room server on ESP32 also has it as **Screen Off** on the Settings tab. See [Repeater CLI Commands](Repeater_CLI_Commands.md), [TerminalCLI Commands](Companion_TerminalCLI_Commands.md) and [Portal Guide](Portal_Guide.md#settings-tab).
+
+- **Changed: Message Persist is back on ESP32 boards, with up to 1,000 messages; nRF52 boards no longer save messages to flash.** *(Companion)*
+
+  On ESP32 boards, turn on **Message Persist** in Settings → General, on the portal's Settings tab or with `set msg.persist on`. The node then keeps up to 1,000 messages in flash, and they survive a power cut and the RESET button. Settings shows how many messages it keeps, which depends on the free SPIFFS space, or `OFF`. With it off, the node keeps 256 messages (128 on the HT-CT62) in RAM: a restart keeps them, but **Power off**, the low-battery sleep, a power cut or the RESET button deletes them. **Save messages** is gone from the Home menu.
+
+  On nRF52 boards nothing is written to flash at **Power off**. Messages stay in RAM and survive a restart, **Power off** and the low-battery sleep; removing the battery or a power cut deletes them. See [Display Guide](Companion_Display_Guide.md#chats-page).
+
+- **New: e-ink Refresh Frequency can be set to Never.** *(Companion)*
+
+  Settings → Display → **Refresh Frequency** has one more choice, **Never**: no full refresh after any number of screen changes.
+
+- **Fix: Refresh Frequency did nothing on the T-Echo and Wio Tracker L1 E-Ink.** *(Companion)*
+
+  Settings → Display → **Refresh Frequency** now works on these two: a full refresh cleans the screen after the set number of screen changes.
+
+- **New: keep or drop `[data] <binary>` messages; dropped by default.** *(Companion)*
+
+  Data that other apps send on a channel, which the node cannot read, showed up as `[data] <binary>`. Settings → General → **Binary Message** now drops it by default: the node neither keeps nor shows it, and only an app connected at that moment receives it. **Keep** stores it as before, for your app to fetch later. Same as `set binary.msg keep|drop`, see [TerminalCLI Commands](Companion_TerminalCLI_Commands.md).
+
+- **Changed: the USB CLI Rescue now works on every companion, with or without a display.** *(Companion)*
+
+  Connect USB, reset the node and open a serial terminal at 115200 within 30 seconds, then press Enter. It works in BLE and WiFi mode. See [TerminalCLI Commands](Companion_TerminalCLI_Commands.md#forgotten-ble-pin).
+
+- **New: status screens on the repeater and room server.** *(Repeater, Room Server)*
+
+  With the screen on, each press of the button shows the next screen: radio settings, battery and clock; uptime, packet counts and signal; and on a repeater the neighbours, plus the UDP or ESP-NOW bridge and MQTT when they are turned on. An e-ink screen stays on and updates every 30 seconds.
+
+- **New: local time on the repeater and room server.** *(Repeater, Room Server)*
+
+  `set tz.offset 7` or `set tz.offset 5:30` shows the clock on the node's screen in your timezone. On ESP32 the portal has the same setting as **Timezone** and shows the node's clock under its name. See [Repeater CLI Commands](Repeater_CLI_Commands.md).
+
+- **New: full refresh setting for e-ink repeaters and room servers.** *(Repeater, Room Server — e-ink)*
+
+  `set einkrefresh 1|5|10|15|30|never` sets after how many screen changes a full refresh cleans the screen, or turns it off with `never`; the default is `10`. On ESP32 it is also **Full Refresh After** on the Settings tab. See [Repeater CLI Commands](Repeater_CLI_Commands.md) and [Portal Guide](Portal_Guide.md#settings-tab).
 
 ### v1.19_1206
 
@@ -149,41 +202,19 @@ MeshCore firmware built for multi-day off-grid operation, with deep power optimi
 
   Settings → Display → **Brightness** on OLED gains a `1%` level.
 
-### v1.18_1121
-
-- **New device: RAK3401 with the RAK13302 1 W LoRa module.** *(Companion, Repeater, Room Server)*
-
-  `RAK_3401_*.uf2` images for the RAK3401 WisBlock Core with the RAK13302 in the IO slot; a RAK4631 with a RAK13302 runs them too. Flash like the other nRF52 boards (see [Installation](#installation)).
-
-  **Not yet tested on hardware:** the port is built from the RAK4631 support.
-
-- **Changed: RAK4631 user button on AIN1 only.** *(Companion)*
-
-  The user button is AIN1 (P0.31) to GND, header J11 pin 1 on the RAK19007. A button on IO5 (P0.09) no longer works. See [wiring](Hardware_Wiring_Guide.md#optional-oled-display).
-
-- **Changed: three lines of a message on OLED with the large font.** *(Companion)*
-
-  The OLED `Large` message font goes from 13 px to 12 px, so a message shows three lines instead of two.
-
-- **New: Brightness on OLED.** *(Companion)*
-
-  Settings → Display → **Brightness** now works on OLED screens too: `100%`, `75%`, `50%`, `25%`.
-
-- **New: Lock keys.** *(Companion)*
-
-  With the joystick on or a CardKB attached, **Lock keys** at the top of the Home menu locks the keys, and a lock icon shows in the header. Any key then shows `Press Up to unlock`. See [Display Guide](Companion_Display_Guide.md#home-page).
-
-- **New: Mute a contact, room server or channel.** *(Companion)*
-
-  **Mute** in the contact or channel menu, or in the popup while reading a message, silences that conversation: its new messages make no sound or vibration, show no alert and do not turn the screen on. They are still kept and show as unread. **Unmute** turns it back on. See [Display Guide](Companion_Display_Guide.md#new-message-alert).
-
-- **New: display on Vision Master E213 V1.0 and Wireless Paper V1.1.** *(Companion, Repeater, Room Server)*
-
-  These units have an older e-ink panel, and the firmware ran on them without the display. It now detects the panel at boot and drives it.
-
 See [CHANGELOG.md](CHANGELOG.md) for all earlier releases.
 
 ## Installation
+
+### Web Flasher
+
+Install from the browser at **[dt267.github.io/lpf-web-flasher](https://dt267.github.io/lpf-web-flasher/)**: pick the board, firmware and version, connect the board over USB, then press **Install**. Works in Chrome, Edge or Firefox 151+ on a computer, or Chrome on Android.
+
+- **ESP32 boards:** **Full install** erases the flash and installs the merged image, for a first install or when coming from other firmware. **Update** keeps settings and contacts, and only works on a board already running this firmware.
+- **nRF52 boards:** installs through the board's bootloader and keeps settings.
+- **LoRa network:** optionally pick a preset or enter your own radio settings; they are applied right after the install.
+
+The manual methods below still work.
 
 ### ESP32-S3 / ESP32-C3
 

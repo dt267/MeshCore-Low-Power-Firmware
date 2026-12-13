@@ -189,6 +189,8 @@ On a repeater (ESP32 boards, except the Heltec HT-CT62), the **MQTT Observer** s
 
 On a repeater or room server, the **WiFi STA** section sets your own WiFi network, the one `start ota sta`, the UDP bridge and MQTT join. Leave **Static IP** blank to get the address from the router, or fill in **Static IP**, **Subnet Mask**, **Gateway** and **DNS** together. The changes apply the next time the node joins the network.
 
+On a repeater or room server, **Timezone** in the **Display** section sets the UTC offset of the clock under the node name and on the node's screen. With an OLED or TFT screen the section also has **Screen Off**, how long the screen stays on after a button press: **15 s**, **3 min** or **Never**. With an e-ink screen it has **Full Refresh After** instead: how many screen changes before a full refresh cleans the screen, or **Never**.
+
 **Backup** saves one file with the node's identity (private key), all settings and the passwords. **Restore** loads such a file.
 
 ## Update tab

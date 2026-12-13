@@ -24,6 +24,7 @@ GPIO numbers are ESP32 GPIOs; `P0.xx` / `P1.xx` are nRF52840 port pins.
 | Heltec Vision Master E290 | GPIO39 / GPIO38 | GPIO43 / GPIO44 | E-ink |
 | Heltec Wireless Paper | none | none | E-ink |
 | Heltec Mesh Node T096 | P0.07 / P0.08 | onboard UC6580 | Color TFT |
+| Heltec Mesh Node T114 | header P1: pin 6 P0.16 / pin 5 P0.13 | Heltec L76K module on connector P3 | Optional color TFT |
 | XIAO ESP32S3 & Wio-SX1262 | GPIO5 / GPIO6 | none | Optional OLED |
 | RAK4631, RAK3401 | P0.13 / P0.14 | P0.16 / P0.15 | Optional OLED |
 | Waveshare ESP32-S3-LR1121-XF | GPIO8 / GPIO9 | GPIO43 / GPIO44 | Optional OLED |
@@ -80,6 +81,7 @@ Any NMEA GPS module works. Connect it while the node is off, so the firmware fin
 | Heltec V3, E213, E290, Waveshare, EoRa-HUB | Detected automatically | Stays powered. An ATGM336H-6N module is put in its standby mode while GPS is off or between fixes, but still draws current: about 4.4 mA on an M5Stack Unit GPS v1.1. |
 | Heltec V4 | 9600 | Switched off while GPS is off or between fixes. |
 | Heltec T096 | 115200 (onboard UC6580) | Switched off while GPS is off or between fixes. |
+| Heltec T114 | 9600 (Heltec L76K module) | Switched off while GPS is off or between fixes. |
 | RAK4631, RAK3401 | 9600 | Stays powered. A u-blox module such as the RAK12500 is put in its backup mode while GPS is off or between fixes. |
 | ProMicro (fakeTec, DIY) | 9600 or 115200, detected at boot | If the module's enable pin is wired to D5, it is switched off while GPS is off or between fixes; if not, it stays powered. |
 | Seeed Wio Tracker L1, LilyGO T-Echo | 9600 (onboard L76K) | Stays powered, in its standby mode while GPS is off or between fixes. |
@@ -92,7 +94,7 @@ A module that stays powered keeps drawing current while GPS is off. For the lowe
 
 ## Battery reading
 
-Heltec V3, V4, E213, E290, Wireless Paper, T096, RAK4631, RAK3401, EoRa-HUB, Wio Tracker L1 and T-Echo have a battery divider on board, and battery reading works out of the box.
+Heltec V3, V4, E213, E290, Wireless Paper, T096, T114, RAK4631, RAK3401, EoRa-HUB, Wio Tracker L1 and T-Echo have a battery divider on board, and battery reading works out of the box.
 
 The XIAO ESP32S3 & Wio-SX1262, the Waveshare ESP32-S3-LR1121-XF, the HT-CT62 / DIY ESP32-C3 and the ProMicro need a voltage divider from the battery to the battery pin below. Battery reading and low-battery protection stay off until you set the divider ratio with `set adc.multiplier <ratio>`: for a divider with R1 from the battery to the pin and R2 from the pin to GND, the ratio is (R1 + R2) / R2.
 
@@ -109,14 +111,14 @@ On the ProMicro, the cutoff defaults to 3400 mV once the ratio is set, and `set 
 
 Companion only, on a device with a display: the WSL3, the Waveshare, the ProMicro and a Heltec V4 bought without a display need an [OLED](#optional-oled-display) fitted. Connect each switch between its pin and GND. Four separate push buttons work the same way, with the display's button as Center. To turn the joystick on, see the [Display Guide](Companion_Display_Guide.md#5-way-joystick). For the ProMicro pins, see [DIY ProMicro](#diy-promicro-nrf52840--sx1262). The Wio Tracker L1, L1 Pro and L1 E-Ink have the joystick built in and always on.
 
-| Button | Heltec V3 | Heltec V4 | Heltec WSL3 | EBYTE EoRa-HUB | Waveshare ESP32-S3-LR1121-XF | Heltec E213 | Heltec E290 | Heltec T096 |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Up | GPIO4 (JP3 pin 15) | GPIO48 (JP4 pin 14) | GPIO4 (JP3 pin 20) | GPIO2 (J5 pin 13) | GPIO2 (J5 pin 4) | GPIO48 (P2 pin 11) | GPIO48 (P4 pin 40) | P1.03 (P2 pin 13) |
-| Down | GPIO5 (JP3 pin 16) | GPIO47 (JP4 pin 13) | GPIO5 (JP3 pin 19) | GPIO3 (J5 pin 14) | GPIO3 (J5 pin 5) | GPIO47 (P2 pin 10) | GPIO47 (P4 pin 38) | P1.05 (P2 pin 14) |
-| Left | GPIO6 (JP3 pin 17) | GPIO33 (JP4 pin 12) | GPIO6 (JP3 pin 18) | GPIO4 (J5 pin 15) | GPIO4 (J5 pin 6) | GPIO40 (P2 pin 7) | GPIO40 (P4 pin 27) | P1.07 (P2 pin 15) |
-| Right | GPIO7 (JP3 pin 18) | GPIO44 (JP4 pin 5) | GPIO7 (JP3 pin 17) | GPIO5 (J5 pin 16) | GPIO5 (J5 pin 7) | GPIO41 (P2 pin 6) | GPIO41 (P4 pin 28) | P1.06 (P2 pin 16) |
-| Center | GPIO0 (JP2 pin 8), together with the BOOT button | GPIO0 (JP4 pin 8), together with the BOOT button | GPIO0 (JP3 pin 6), together with the BOOT button | GPIO0 (J2 pin 8), together with the BOOT button | GPIO0 (J5 pin 1), together with the BOOT button | GPIO0 (P2 pin 3), together with the BOOT button | GPIO0 (P4 pin 22), together with the BOOT button | P1.10 (P3 pin 10), together with the user button |
-| GND | JP3 pin 1 | JP4 pin 1 | JP3 pin 3 | J5 pin 1 | J5 pin 3 | P2 pin 2 | P4 pin 20 | P2 pin 1 |
+| Button | Heltec V3 | Heltec V4 | Heltec WSL3 | EBYTE EoRa-HUB | Waveshare ESP32-S3-LR1121-XF | Heltec E213 | Heltec E290 | Heltec T096 | Heltec T114 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Up | GPIO4 (JP3 pin 15) | GPIO48 (JP4 pin 14) | GPIO4 (JP3 pin 20) | GPIO2 (J5 pin 13) | GPIO2 (J5 pin 4) | GPIO48 (P2 pin 11) | GPIO48 (P4 pin 40) | P1.03 (P2 pin 13) | P1.12 (P2 pin 5) |
+| Down | GPIO5 (JP3 pin 16) | GPIO47 (JP4 pin 13) | GPIO5 (JP3 pin 19) | GPIO3 (J5 pin 14) | GPIO3 (J5 pin 5) | GPIO47 (P2 pin 10) | GPIO47 (P4 pin 38) | P1.05 (P2 pin 14) | P1.14 (P2 pin 6) |
+| Left | GPIO6 (JP3 pin 17) | GPIO33 (JP4 pin 12) | GPIO6 (JP3 pin 18) | GPIO4 (J5 pin 15) | GPIO4 (J5 pin 6) | GPIO40 (P2 pin 7) | GPIO40 (P4 pin 27) | P1.07 (P2 pin 15) | P0.05 (P2 pin 7) |
+| Right | GPIO7 (JP3 pin 18) | GPIO44 (JP4 pin 5) | GPIO7 (JP3 pin 17) | GPIO5 (J5 pin 16) | GPIO5 (J5 pin 7) | GPIO41 (P2 pin 6) | GPIO41 (P4 pin 28) | P1.06 (P2 pin 16) | P1.15 (P2 pin 8) |
+| Center | GPIO0 (JP2 pin 8), together with the BOOT button | GPIO0 (JP4 pin 8), together with the BOOT button | GPIO0 (JP3 pin 6), together with the BOOT button | GPIO0 (J2 pin 8), together with the BOOT button | GPIO0 (J5 pin 1), together with the BOOT button | GPIO0 (P2 pin 3), together with the BOOT button | GPIO0 (P4 pin 22), together with the BOOT button | P1.10 (P3 pin 10), together with the user button | P1.10, together with the user button |
+| GND | JP3 pin 1 | JP4 pin 1 | JP3 pin 3 | J5 pin 1 | J5 pin 3 | P2 pin 2 | P4 pin 20 | P2 pin 1 | P2 pin 2 |
 
 ## DIY ESP32-C3 + SX1262
 

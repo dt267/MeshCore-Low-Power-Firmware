@@ -1,5 +1,57 @@
 # Changelog
 
+### v1.19_1213
+
+- **New: Web Flasher.** *(Companion, Repeater, Room Server)*
+
+  Install the firmware from the browser at [dt267.github.io/lpf-web-flasher](https://dt267.github.io/lpf-web-flasher/): pick the board, firmware and version, connect the board over USB, then press **Install**. It can also set the LoRa network right after the install. See [Web Flasher](README.md#web-flasher).
+
+- **New device: Heltec Mesh Node T114.** *(Companion, Repeater, Room Server)*
+
+  `Heltec_t114_*.uf2` images for the T114 V2.0 and V2.1, with or without the 1.14" TFT display. Flash like the other nRF52 boards (see [Installation](README.md#installation)).
+
+  Like the other nRF52 boards, the T114 wakes on its own from low-battery sleep once the battery recovers. On a V2.0 board, staying ready for this wake draws about 0.5 mA during the sleep; with `set bat.wake off` the board sleeps without it.
+
+  **Not yet tested on hardware:** the port is built from the Heltec T096 support.
+
+- **New: `set screenoff`, and Screen Off on the repeater and room server.** *(Companion, Repeater, Room Server — OLED and TFT screens)*
+
+  `set screenoff 15s|3min|never` sets how long the screen stays on after a button press. On a companion it is the same setting as Settings → **Screen Off**. A repeater or room server on ESP32 also has it as **Screen Off** on the Settings tab. See [Repeater CLI Commands](Repeater_CLI_Commands.md), [TerminalCLI Commands](Companion_TerminalCLI_Commands.md) and [Portal Guide](Portal_Guide.md#settings-tab).
+
+- **Changed: Message Persist is back on ESP32 boards, with up to 1,000 messages; nRF52 boards no longer save messages to flash.** *(Companion)*
+
+  On ESP32 boards, turn on **Message Persist** in Settings → General, on the portal's Settings tab or with `set msg.persist on`. The node then keeps up to 1,000 messages in flash, and they survive a power cut and the RESET button. Settings shows how many messages it keeps, which depends on the free SPIFFS space, or `OFF`. With it off, the node keeps 256 messages (128 on the HT-CT62) in RAM: a restart keeps them, but **Power off**, the low-battery sleep, a power cut or the RESET button deletes them. **Save messages** is gone from the Home menu.
+
+  On nRF52 boards nothing is written to flash at **Power off**. Messages stay in RAM and survive a restart, **Power off** and the low-battery sleep; removing the battery or a power cut deletes them. See [Display Guide](Companion_Display_Guide.md#chats-page).
+
+- **New: e-ink Refresh Frequency can be set to Never.** *(Companion)*
+
+  Settings → Display → **Refresh Frequency** has one more choice, **Never**: no full refresh after any number of screen changes.
+
+- **Fix: Refresh Frequency did nothing on the T-Echo and Wio Tracker L1 E-Ink.** *(Companion)*
+
+  Settings → Display → **Refresh Frequency** now works on these two: a full refresh cleans the screen after the set number of screen changes.
+
+- **New: keep or drop `[data] <binary>` messages; dropped by default.** *(Companion)*
+
+  Data that other apps send on a channel, which the node cannot read, showed up as `[data] <binary>`. Settings → General → **Binary Message** now drops it by default: the node neither keeps nor shows it, and only an app connected at that moment receives it. **Keep** stores it as before, for your app to fetch later. Same as `set binary.msg keep|drop`, see [TerminalCLI Commands](Companion_TerminalCLI_Commands.md).
+
+- **Changed: the USB CLI Rescue now works on every companion, with or without a display.** *(Companion)*
+
+  Connect USB, reset the node and open a serial terminal at 115200 within 30 seconds, then press Enter. It works in BLE and WiFi mode. See [TerminalCLI Commands](Companion_TerminalCLI_Commands.md#forgotten-ble-pin).
+
+- **New: status screens on the repeater and room server.** *(Repeater, Room Server)*
+
+  With the screen on, each press of the button shows the next screen: radio settings, battery and clock; uptime, packet counts and signal; and on a repeater the neighbours, plus the UDP or ESP-NOW bridge and MQTT when they are turned on. An e-ink screen stays on and updates every 30 seconds.
+
+- **New: local time on the repeater and room server.** *(Repeater, Room Server)*
+
+  `set tz.offset 7` or `set tz.offset 5:30` shows the clock on the node's screen in your timezone. On ESP32 the portal has the same setting as **Timezone** and shows the node's clock under its name. See [Repeater CLI Commands](Repeater_CLI_Commands.md).
+
+- **New: full refresh setting for e-ink repeaters and room servers.** *(Repeater, Room Server — e-ink)*
+
+  `set einkrefresh 1|5|10|15|30|never` sets after how many screen changes a full refresh cleans the screen, or turns it off with `never`; the default is `10`. On ESP32 it is also **Full Refresh After** on the Settings tab. See [Repeater CLI Commands](Repeater_CLI_Commands.md) and [Portal Guide](Portal_Guide.md#settings-tab).
+
 ### v1.19_1206
 
 - **New: bridge over your WiFi network.** *(Repeater — ESP32 boards)*

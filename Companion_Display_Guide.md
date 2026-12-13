@@ -1,6 +1,6 @@
 # Companion Radio — Display & Button Guide
 
-How to use the display and button on your Companion Radio node. Applies to all supported hardware — OLED (Heltec V3, V4, Seeed Wio Tracker L1 and L1 Pro, and the optional 0.96" SSD1306 / 1.3" SH1106 OLED on HT-CT62, XIAO ESP32S3 & Wio-SX1262 Kit and Waveshare ESP32-S3-LR1121-XF), color TFT (Heltec T096), and e-ink (Heltec E213, Wireless Paper, E290, LilyGO T-Echo, Seeed Wio Tracker L1 E-Ink).
+How to use the display and button on your Companion Radio node. Applies to all supported hardware — OLED (Heltec V3, V4, Seeed Wio Tracker L1 and L1 Pro, and the optional 0.96" SSD1306 / 1.3" SH1106 OLED on HT-CT62, XIAO ESP32S3 & Wio-SX1262 Kit and Waveshare ESP32-S3-LR1121-XF), color TFT (Heltec T096, and the optional 1.14" TFT on the Heltec T114), and e-ink (Heltec E213, Wireless Paper, E290, LilyGO T-Echo, Seeed Wio Tracker L1 E-Ink).
 
 ## Contents
 
@@ -54,7 +54,7 @@ One button does everything:
 
 > **LilyGO T-Echo:** a touch on the touch pad turns the front light on or off; **Brightness** in [Settings → Display](#settings-page) sets how bright it is.
 
-> **With a joystick (ProMicro, Heltec V3, V4, WSL3, E213, E290, T096, EoRa-HUB, Waveshare LR1121, Wio Tracker L1):** see [5-way joystick](#5-way-joystick).
+> **With a joystick (ProMicro, Heltec V3, V4, WSL3, E213, E290, T096, T114, EoRa-HUB, Waveshare LR1121, Wio Tracker L1):** see [5-way joystick](#5-way-joystick).
 
 ---
 
@@ -106,8 +106,7 @@ On every page but Home, the top left shows the page's icon instead of its name. 
 - **Long press** → **Home menu**. Single click moves down, long press runs the item, double click leaves.
   - **Lock keys** *(with the joystick on or a CardKB attached)*: locks the keys, e.g. in a pocket. Any key then shows a lock and `Press Up then Down`; press Up, then Down, each within 3 seconds. While locked, the screen turns off 3 seconds after a key press. Unplugging the CardKB or a restart also unlocks them. **Auto Lock** in Settings → General locks them after 15 seconds without a key press.
   - **Sync to app**: sends all messages on the node to the connected app again (`Syncing N msgs`), e.g. after reinstalling the app or for a second app over USB or WiFi. Shows `Sync (no app)` when no app is connected.
-  - **Save messages**: saves all messages to flash now (`Saved N msgs`), so they survive a power cut or the RESET button.
-  - **Delete all messages**: after `Delete all msgs?` → **Yes**, deletes every message on the node, in RAM and in flash. Contacts, channels and settings are kept.
+  - **Delete all messages**: after `Delete all msgs?` → **Yes**, deletes every message on the node. Contacts, channels and settings are kept.
   - **Reboot**: restarts the node.
   - **Shutdown**: turns the node off, the same as **Settings → Shutdown**.
 
@@ -132,7 +131,7 @@ Connection status:
 
 The most recent conversations, newest first: contacts (person icon), channels (`#` icon) and room servers (speech bubble icon), each with its number of messages (`*2` = 2 unread) and the age of the newest one. A channel set to priority `none` shows `blocked`. The header shows the unread count.
 
-Messages stay on the node after your app has synced them, and the messages you send are kept with them. The node keeps up to 256 messages (128 on the HT-CT62); when it is full, the oldest are deleted first. Messages are kept through a restart, an OTA update, **Power off** and the low-battery sleep. On ESP32 boards, a power cut or the RESET button deletes them, unless you used **Save messages** in the Home menu before.
+Messages stay on the node after your app has synced them, and the messages you send are kept with them. The node keeps up to 256 messages (128 on the HT-CT62); when it is full, the oldest are deleted first. On ESP32 boards with **Message Persist** on (Settings → General), it keeps up to 1,000 messages in flash, depending on the free SPIFFS space, and they survive a power cut and the RESET button. With it off, a restart keeps them, but **Power off**, the low-battery sleep, a power cut or the RESET button deletes them. On nRF52 boards nothing is written to flash: messages survive a restart, **Power off** and the low-battery sleep; removing the battery or a power cut deletes them.
 
 - **Long press** → the full conversation list ([Level 0 — Group list](#level-0--group-list))
 
@@ -654,7 +653,7 @@ Type a command and press Enter: the reply appears under it, or `(no reply)`. Up 
 
 ## 5-way joystick
 
-A 5-way joystick on a ProMicro, Heltec V3, V4, WSL3, E213, E290, T096, EoRa-HUB, Waveshare LR1121 or Wio Tracker L1 moves through the screens directly and types on an on-screen keyboard. See the [wiring](Hardware_Wiring_Guide.md#5-way-joystick).
+A 5-way joystick on a ProMicro, Heltec V3, V4, WSL3, E213, E290, T096, T114, EoRa-HUB, Waveshare LR1121 or Wio Tracker L1 moves through the screens directly and types on an on-screen keyboard. See the [wiring](Hardware_Wiring_Guide.md#5-way-joystick).
 
 **Turning it on.** On the Wio Tracker L1, L1 Pro and L1 E-Ink it is always on. On other boards, select **Joystick** in Settings → General, then press all five buttons. Each one leaves the list as you press it. A name that does not clear, or the wrong one clearing, means a wire to check. If 10 seconds pass without a new button, the joystick stays off.
 
@@ -1008,8 +1007,10 @@ At startup, a **Detected:** alert lists the GPS and the sensors found.
 | Item | Action |
 |---|---|
 | **Qk.Ch.** | The channel Quick Send uses; opens the [channel list](#quick-send-channel-screen) |
+| **Message Persist** | `OFF`, or the number of messages kept in flash (up to 1,000, depending on the free SPIFFS space); they survive a power cut and the RESET button. Shows `Not enough flash for Message Persist` when there is no room *(ESP32 boards)* |
+| **Binary Message** | `Drop`: channel data the node cannot read is not kept or shown. `Keep`: it is stored for your app and shows as `[data] <binary>` |
 | **Buzzer** | `ON` / `MUTED`; it beeps when turned back on *(ProMicro fakeTec with a buzzer, Wio Tracker L1)* |
-| **Joystick** | Turn the [5-way joystick](#5-way-joystick) on or off *(ProMicro, Heltec V3, V4, WSL3, E213, E290, T096, EoRa-HUB, Waveshare LR1121)* |
+| **Joystick** | Turn the [5-way joystick](#5-way-joystick) on or off *(ProMicro, Heltec V3, V4, WSL3, E213, E290, T096, T114, EoRa-HUB, Waveshare LR1121)* |
 | **Auto Lock** | ON: [locks the keys](#home-page) after 15 seconds without a key press *(with the joystick on or a CardKB attached)* |
 | **Units** | Metric / Imperial |
 | **Pos. Format** | How positions are shown; opens a list: `DD`, `UTM`, `MGRS` |
@@ -1036,12 +1037,12 @@ At startup, a **Detected:** alert lists the GPS and the sensors found.
 | Item | Action |
 |---|---|
 | **Screen Off** | Screen timeout; opens a list: `15s`, `3min`, `Never` |
-| **Brightness** | Screen brightness; opens a list: `100%`, `75%`, `50%`, `25%`, and `1%` on OLED *(OLED, Heltec T096, and the front light of the LilyGO T-Echo)* |
-| **Theme** | `Dark` / `Light`. Dark is the default. *(Heltec T096)* |
+| **Brightness** | Screen brightness; opens a list: `100%`, `75%`, `50%`, `25%`, and `1%` on OLED *(OLED, Heltec T096, T114, and the front light of the LilyGO T-Echo)* |
+| **Theme** | `Dark` / `Light`. Dark is the default. *(Heltec T096, T114)* |
 | **Flip Screen** | Turn the display upside down |
 | **Font Weight** | `Thin` / `Bold` *(e-ink only; not on the LilyGO T-Echo and Wio Tracker L1 E-Ink)* |
 | **Message Font** | Message text size: `Normal` / `Large` *(not on the LilyGO T-Echo and Wio Tracker L1 E-Ink)* |
-| **Refresh Frequency** | Full refresh after this many screen changes, done once you stop pressing keys; opens a list: `1`, `5`, `10`, `15`, `30`. `10` is the default. *(e-ink only)* |
+| **Refresh Frequency** | Full refresh after this many screen changes, done once you stop pressing keys; opens a list: `1`, `5`, `10`, `15`, `30`, `Never`. `10` is the default. *(e-ink only)* |
 | **Clear Ghost** | A deeper clean of a ghosted screen *(e-ink only)* |
 
 **Contacts**
@@ -1066,7 +1067,7 @@ At startup, a **Detected:** alert lists the GPS and the sensors found.
 
 | Item | Action |
 |---|---|
-| **Start OTA** | Update the firmware. On ESP32: connect to the WiFi network `MeshCore-OTA` and open `192.168.4.1` or `meshcore.local`; the page also lets you set the WiFi network for WiFi mode. On nRF52 (T096 / RAK4631): use the **nRF Device Firmware Update** app with the `.zip` file. On ESP32, press any button to leave OTA. |
+| **Start OTA** | Update the firmware. On ESP32: connect to the WiFi network `MeshCore-OTA` and open `192.168.4.1` or `meshcore.local`; the page also lets you set the WiFi network for WiFi mode. On nRF52 (T096 / T114 / RAK4631): use the **nRF Device Firmware Update** app with the `.zip` file. On ESP32, press any button to leave OTA. |
 | **Start OTA STA** | ESP32 only. Update the firmware over your own WiFi network, the one set for WiFi mode, instead of `MeshCore-OTA`. The screen shows the network with its channel and signal, and the address to open, e.g. `192.168.1.68` and `meshcore-d267.local`. |
 | **Shutdown** | Turn the node off |
 | **About** | Node name, firmware version and build date |
