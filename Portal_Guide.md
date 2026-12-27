@@ -63,7 +63,7 @@ The other sections:
 | **LoRa logins** | Login requests to this repeater received over LoRa |
 | **Signal and errors** | SNR distribution, RSSI, packets received / sent, duplicates, receive errors, failed transmissions |
 | **Not repeated** | Flood packets this repeater did not repeat, by the setting that stopped them. This shows whether a hop limit actually cuts traffic |
-| **Neighbours** | Repeaters heard directly, with their SNR per hour |
+| **Neighbours** | Repeaters heard directly (advert, discovery or packet path), with their SNR per hour |
 | **Sensors** | Sensor values, one sample every 10 minutes, see below |
 | **UDP bridge** | While the UDP bridge is on: this repeater's address, packets sent and received, and the other repeaters heard in the last 50 s |
 | **MQTT observer** | While MQTT is on: the broker, the region and the state, e.g. `up`, with the messages sent |
@@ -120,9 +120,11 @@ The repeater forgets its oldest statistics as new ones come in. To keep them lon
 
 *Repeater — ESP32 boards, except the Heltec HT-CT62*
 
-One repeater, the **Center**, can request the statistics of up to 16 of your other repeaters over LoRa and show them on its Stats tab. These are its **Monitored nodes**. A monitored node can be any board, nRF52 included, and must run this firmware.
+One repeater, the **Center**, can request the statistics of up to 16 other repeaters over LoRa and show them on its Stats tab. These are its **Monitored nodes**. A monitored node can be any board, nRF52 included, and must run this firmware.
 
-1. On the Center's Stats tab, enter the monitored node's public key and its admin password in the **Repeaters** section, then press **Add**. The list offers the repeaters heard nearby. The password is sent once to log in and is not stored. The Center then lowers its own role on that repeater to read-only, so it can only request statistics; if Add shows `login ok, setperm unconfirmed`, add again with the password. **Add** waits for the login over LoRa, up to about a minute, and then shows **Logged in** or why it failed; a repeater whose login fails is not added. Add again with the password to log in to a repeater already in the list.
+1. Add the repeater in the **Repeaters** section of the Center's Stats tab. The key field lists the repeaters heard nearby.
+   - **Your own repeater:** enter its public key and its admin password, then press **Add**. The password is sent once to log in and is not stored. The Center then lowers its own role on that repeater to read-only, so it can only request statistics; if Add shows `login ok, setperm unconfirmed`, add again with the password. **Add** waits for the login over LoRa, up to about a minute, and then shows **Logged in** or why it failed; a repeater whose login fails is not added. Add again with the password to log in to a repeater already in the list.
+   - **Someone else's repeater:** never ask for its admin password. Send its owner the Center's public key (Settings tab, **Public Info**). The owner runs `setperm <Center's public key> 1` on the repeater, which gives the Center the same read-only role. Then enter the repeater's public key, leave the password blank and press **Add**. The owner takes the access back with `setperm <Center's public key> 0`.
 2. On the Center's Settings tab, set **Requests to Monitored Repeaters** in the **Stats** section, from `Every hour` to `Every 6 h`.
 
 How the Center asks:
@@ -179,7 +181,7 @@ The sections depend on the node type and the board. **Save** stores the changes,
 
 **Private Key** under Public Info shows the node's identity key. Paste another key and Save to change it: the public key changes too, and the node shows up as a new contact on the mesh. A repeater or room server uses the new key after a reboot, a companion at once.
 
-On a repeater, the **Bridge** section has **ESP-NOW Enabled** and **UDP Enabled**: ticking one clears the other. Leave **UDP Peer IP** blank to reach every repeater on your network. **UDP Port** is 5000 by default and must be the same on both sides.
+On a repeater, the **Bridge** section has **ESP-NOW Enabled** and **UDP Enabled**: ticking one clears the other. Leave **UDP Peer IP** blank to reach the other repeaters on your network, up to 8 of them. **UDP Port** is 5000 by default and must be the same on both sides.
 
 ![Bridge section with UDP on](images/portal_guide/portal_settings_bridge.png)
 

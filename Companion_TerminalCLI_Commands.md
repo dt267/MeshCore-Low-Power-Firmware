@@ -30,11 +30,14 @@ The other commands below work there too.
   | `erase` | — | Factory reset: erase everything stored on the node and restart. Not accepted from remote CLI. |
   | `ver` | — | Show firmware version and build date |
   | `board` | — | Show the board/manufacturer name this firmware was built for |
+  | `get display` | — | Show the display the node found at start-up, e.g. `SH1106 128x64`. On the ProMicro e-ink also the panel's ID. `-` when the display does not report one. Without a display, replies `ERR: no display on this board`. |
+  | `get sensors` | — | Show the GPS module, I2C sensors and RTC chip the node detected, e.g. `GPS, BME280, RV3028 (0x52)`, or `none`. |
   | `get name` | — | Show the node name |
   | `set name <text>` | `text`: max 31 chars | Set the node name. The characters `[` `]` `\` `:` `,` `?` `*` are rejected. Saved to flash. |
   | `set pin <n>` | `n`: 6-digit BLE pairing pin, or `0` for the built-in default | Set the BLE pairing pin. Saved to flash; takes effect on the next reboot. `0` restores the compiled-in default, which on a board with a display is a new random pin each session. |
   | `get ble.name` / `set ble.name [text]` | `text`: max 31 chars, omit for the default | Set the BLE name (default `MeshCore-<node name>`). Takes effect on the next reboot. |
   | `get screenoff` / `set screenoff <time>` | `15s` \| `3min` \| `never` | How long the screen stays on after a button press, on OLED and TFT screens. Saved to flash, applies at once. Same as Settings → **Screen Off**. Without a display, replies `ERR: no display on this board`. |
+  | `get einkrefresh` / `set einkrefresh <n>` | `1` \| `5` \| `10` \| `15` \| `30` \| `never` | A full refresh cleans the e-ink screen after this many screen changes; `never` turns it off. Same as Settings → **Refresh Frequency**. Saved to flash, applies at once. Without an e-ink display, replies `ERR: no e-ink display on this board`. |
   | `get msg.persist` / `set msg.persist on\|off` | `on` \| `off` | ESP32 boards only. `on` keeps up to 1,000 messages in flash, depending on the free SPIFFS space, so they survive a power cut and the RESET button. Replies `on, N messages` or `off`; `Error: not enough flash for Message Persist` when there is no room. Same as Settings → **Message Persist**. |
   | `get binary.msg` / `set binary.msg keep\|drop` | `keep` \| `drop` | `drop` (default): channel data the node cannot read is not kept or shown, and only an app connected at that moment receives it. `keep`: it is stored for your app to fetch later and shows as `[data] <binary>`. Same as Settings → **Binary Message**. |
   | `get buzzer` / `set buzzer on\|off` | `on` \| `off` | Boards with a buzzer only. `off` mutes the notification tones. Saved to flash, applies at once. Same as Settings → **Buzzer**. |

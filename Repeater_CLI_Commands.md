@@ -31,6 +31,7 @@ For the full upstream command reference see [docs/cli_commands.md](https://githu
 | `get bat.cfg` | — | Show the battery thresholds in effect as `<cutoff>,<max>` in volts. |
 | `set bat.cfg <cutoff>,<max>` | two values in volts (decimal point, e.g. `3.4`), **comma-separated**; `0` in either slot = board default | `cutoff`: the node deep-sleeps below it (default `3.4` on most boards, keeps ~10 % of the charge in reserve so deep sleep can keep checking the battery; settable down to `2.9` for headroom on other battery chemistries) and wakes on its own once the battery has recovered above it; `max`: the pack's full-charge voltage, up to `5.5`. Batteries other than Li-ion / LiPo are used at your own risk. Example for 2S LTO: `set bat.cfg 4.4,5.4`. |
 | `get bat.wake` / `set bat.wake on\|off` | `on` \| `off` | Heltec T114 only. `on` (default): the node wakes on its own from low-battery sleep once the battery recovers. On a T114 V2.0, staying ready for this wake draws about 0.5 mA during the sleep; with `off` the board sleeps without it. Saved and applied immediately. |
+| `get sensors` | — | Show the GPS module, I2C sensors and RTC chip the node detected, e.g. `GPS, BME280, RV3028 (0x52)`, or `none`. |
 | `get gps.interval` | — | Show GPS update interval. Returns `always on` if `0`. |
 | `set gps.interval <s>` | `s`: seconds `1..86400`, or `0` = GPS always on (no sleep) | Set how often the GPS wakes up to update location. Applied immediately and saved. Default: `10`. |
 | `get gps.minsat` | — | Show how many satellites GPS needs before it reports a valid fix |
@@ -44,7 +45,7 @@ For the full upstream command reference see [docs/cli_commands.md](https://githu
 | `get bridge.enabled` | — | Show whether the bridge is currently enabled |
 | `set bridge.enabled <on\|off>` | `on` \| `off` | Enable/disable the bridge. Takes effect immediately — no reboot. |
 | `get bridge.peer` | — | ESP-NOW: show this repeater's own address and the one it paired with. The peer shown here must be the self shown on the other repeater — otherwise they are not talking to each other. UDP: show the peer address set with `set bridge.peer`, or `off`. |
-| `set bridge.peer <ip>\|off` | `ip`: IPv4 address \| `off` | UDP only. Send to this one repeater instead of every repeater on your network, e.g. one on another network reached through a VPN between the two routers. Set it on both repeaters. Default: `off`. |
+| `set bridge.peer <ip>\|off` | `ip`: IPv4 address \| `off` | UDP only. Send to this one repeater instead of the other repeaters on your network (up to 8), e.g. one on another network reached through a VPN between the two routers. Set it on both repeaters. Default: `off`. |
 | `get bridge.port` / `set bridge.port <n>` | `n`: `1..65535` | UDP only. The UDP port, the same on both sides. Default: `5000`. |
 | `get bridge.status` | — | UDP only. Show this repeater's address, packets sent / received / failed, and the other repeaters heard in the last 50 s, e.g. `> self 192.168.1.68:5000 tx 12 rx 9 drop 0 peers 1: 192.168.1.36 4s`. |
 | `get bridge.channel` | — | Show the WiFi channel the bridge uses |
@@ -81,4 +82,5 @@ For the full upstream command reference see [docs/cli_commands.md](https://githu
 | `get mqtt.email` / `set mqtt.email <address>\|off` | max 64 chars | Optional for `jwt`: the owner's email. |
 | `get mqtt.iata` / `set mqtt.iata <code>` | 2..8 letters or digits | Region code in the topics, usually the IATA code of the nearest airport, e.g. `SGN`. Nothing is sent until it is set. |
 | `get mqtt.interval` / `set mqtt.interval <min>` | `1..60` | Minutes between status messages (online, battery, uptime, packet counts). Default: `5`. |
+| `neighbors` | — | More in its reply: a neighbour is also heard on the flood packets it relays, and a repeater whose key is unknown is listed by its path hash, 2-6 hex digits instead of 8, e.g. `05B5:22:49`. Newest first. **Repeater only.** |
 | `stats-save` | — | Save the statistics, neighbours and packet list kept in RAM to flash, so that they survive a power loss or a flash over USB. Replies `OK - <size> B` when done. Takes 6-8 s, in which the repeater does not relay. A firmware update through the portal does it by itself. ESP32 only. **Repeater only.** |

@@ -13,7 +13,7 @@ MeshCore firmware built for multi-day off-grid operation, with deep power optimi
 - Waveshare ESP32-S3-LR1121-XF (dual-band sub-GHz + 2.4 GHz, with or without OLED display)
 - EBYTE EoRa-HUB-xxxTB (dual-band sub-GHz + 2.4 GHz)
 - Heltec HT-CT62 (ESP32-C3 + SX1262 module), and DIY ESP32-C3 + SX1262 boards wired the same way (with or without OLED display)
-- ProMicro nRF52840 on a fakeTec board with a Heltec HT-RA62 or Ai-Thinker Ra-01SH radio module, and DIY ProMicro + SX1262 boards wired the same way (with or without OLED display)
+- ProMicro nRF52840 on a fakeTec board with a Heltec HT-RA62 or Ai-Thinker Ra-01SH radio module, and DIY ProMicro + SX1262 boards wired the same way (with or without OLED display, or with a 2.13" / 2.9" e-ink display)
 - ProMicro nRF52840 + ProMicro XD6500SHT board\*
 - Seeed Wio Tracker L1 and L1 Pro (1.3" OLED), L1 Lite (no display), L1 E-Ink (2.13" e-ink)\*
 - RAK3401 WisBlock with the RAK13302 1 W LoRa module, ported from the RAK4631\*
@@ -43,6 +43,112 @@ MeshCore firmware built for multi-day off-grid operation, with deep power optimi
 - [License](#license)
 
 ## What's New
+
+### v1.19_1227
+
+- **New device: ProMicro with an e-ink display.** *(Companion, Repeater, Room Server)*
+
+  `ProMicro_*_eink*.uf2` images for a DIY ProMicro + SX1262 with a 2.13" or 2.9" SSD1680 e-ink display. The QIYUN QYEG0213BNS800 and QYEG0290BNS800 panels are recognised at start-up; any other panel is driven as the WeAct 2.13". The e-ink images have no GPS, and the companion no vibration motor: the display uses those pins. See [Hardware Wiring Guide](Hardware_Wiring_Guide.md#diy-promicro-nrf52840--sx1262).
+
+- **New: `get display` and `set einkrefresh`.** *(Companion)*
+
+  `get display` shows the display the node found at start-up; on the ProMicro e-ink it adds the panel's ID, to send along when a panel does not show right. `set einkrefresh 1|5|10|15|30|never` is the same setting as Settings → **Refresh Frequency** on e-ink boards. See [TerminalCLI Commands](Companion_TerminalCLI_Commands.md).
+
+- **New: `get sensors`.** *(Companion, Repeater, Room Server)*
+
+  Lists the GPS module, I2C sensors and RTC chip the node detected, e.g. `GPS, BME280, RV3028 (0x52)`. See [Repeater CLI Commands](Repeater_CLI_Commands.md) and [TerminalCLI Commands](Companion_TerminalCLI_Commands.md).
+
+- **Changed: neighbours are seen without adverts.** *(Repeater)*
+
+  A repeater now also marks a neighbour as heard, with its SNR, from the flood packets it relays. A repeater in range whose advert was never heard shows by the first bytes of its key: on the Stats tab with the names that match, e.g. `7B4F (Hilltop)`, and on the repeater's screen and in the `neighbors` reply as `7B4F`. The Neighbours screen of the MeshCore and MeshCore Open apps cannot read them yet. See [Portal Guide](Portal_Guide.md#repeater-stats-tab).
+
+- **Changed: a wrong password is answered.** *(Companion, Repeater, Room Server)*
+
+  A repeater or room server now tells the companion that the password was wrong. The companion's own screen shows `Login refused`, and MeshCore Open reports the failed login within a few seconds instead of trying 5 times for over a minute. Both the companion and the repeater or room server need this version.
+
+- **Changed: BME680 without Bosch's BSEC library.** *(Companion, Repeater, Room Server — RAK4631, RAK3401)*
+
+  Both boards now read the BME680 like the other boards: telemetry shows the gas resistance in ohms instead of the air quality index (IAQ), and no longer the accuracy of that index.
+
+- **Changed: new GPS (NMEA) and LPS22HB drivers.** *(Companion, Repeater, Room Server)*
+
+  Both are now written for this firmware and replace the MicroNMEA and Arduino_LPS22HB libraries. GPS sentences from BeiDou-only modules (`$BD...`) are read too, and the clock can no longer be set a day behind just after midnight UTC. An LPS22HB now shows temperatures below 0 °C correctly.
+
+- **Changed: new driver for the INA219, INA226, INA260 and INA3221 voltage / current sensors.** *(Companion, Repeater, Room Server)*
+
+  The node now finds these sensors at any I2C address they can be set to, up to 4 at once, and tells them apart. The SQ52201, an INA226 made by Silergy, works too. Before, each was looked for at one or two addresses only, and an INA226 or INA260 at `0x40` was read as an INA219, with wrong values.
+
+- **Changed: several temperature, humidity or pressure sensors at once.** *(Companion, Repeater, Room Server)*
+
+  Two BME680, BME280 or BMP280 at `0x76` and `0x77`, of the same type or mixed, now work together, and so do two LPS22HB at `0x5C` and `0x5D`. An SHT4x is also found at `0x45` and `0x46`, up to 3 at once. Each sensor has its own telemetry channel.
+
+- **Fix: a companion could freeze while connected over BLE.** *(Companion — ESP32-S3 boards)*
+
+  Saving to flash in the first minute after the app connected, most often with a long contact list, could stop BLE and then freeze the node until a reset.
+
+- **Fix: the app could lose the BLE connection again right after reconnecting.** *(Companion — ESP32 boards)*
+
+  This happened most often when the link had dropped while the app was loading the contact list, and could repeat several times in a row.
+
+- **Fix: the USB port could stop working after a reset.** *(Companion, Repeater, Room Server — ESP32-S3 boards with native USB)*
+
+  The node kept running, but its USB port neither sent nor received until the next reset or until the cable was plugged in again. In the Web Flasher this showed as `No reply from the device` after an install.
+
+- **Fix: the UDP bridge lost packets.** *(Repeater — ESP32)*
+
+  Each packet now goes directly to every bridged repeater, up to 8 of them, so WiFi resends what gets lost. Since v1.19_1206 it went out once as a broadcast, and some packets never arrived. Update every bridged repeater: an older one still sends broadcasts.
+
+- **Fix: no neighbours from nRF52 monitored nodes.** *(Repeater — Center on ESP32)*
+
+  An nRF52 repeater now saves the SNR of its neighbours every hour, so the Center shows them. Update the Center before its monitored nodes: an older Center cannot read the statistics of a v1.19_1227 node.
+
+- **Fix: logins wore out the flash.** *(Repeater, Room Server)*
+
+  The list of admins, and on a room server that of all users, is now saved only when it has changed. Until now it was written again after every login with the admin password, and on a room server after every guest login as well. This matters most on an nRF52 board that a monitoring tool logs in to often.
+
+- **Fix: a room server forgot its users after a restart.** *(Room Server)*
+
+  Users now keep posting and getting posts after a reboot, an update or a power cut, without logging in again. This includes users added with `setperm`, and boards without an RTC. Until now only admins were remembered, and they too got no new posts until they sent something.
+
+- **Fix: damaged copies of a packet spread through the mesh.** *(Companion, Repeater)*
+
+  A node that repeats now passes on only one of two copies that differ in nothing but their last two bytes. LoRa's error check hardly covers these bytes, so a copy damaged there was repeated everywhere as a packet of its own.
+
+- **Fix: a channel's hop limit did not hold with 1-byte path hashes.** *(Companion, Repeater)*
+
+  Messages on a channel with `ch.hops` now stop at the limit. Until now, with **PathHash** at `1 byte`, they started over once the path was full and went on through the mesh. The companion and the repeaters on the way need this version; with 2 or 3 bytes the limit holds on any repeater.
+
+- **Fix: a message sent from the screen could show `Not delivered` although it had arrived.** *(Companion)*
+
+  `Delivered!` now also shows when the confirmation comes after the last try, or after you have left the waiting screen.
+
+- **Fix: a new channel took over the settings of a removed one.** *(Companion)*
+
+  A channel added after removing another could start with the removed channel's Priority, hop limit and mute, and show its messages. It now starts with the defaults and no messages.
+
+- **Fix: the node paused during a full refresh of the e-ink screen.** *(Companion, Repeater, Room Server — e-ink)*
+
+  The periodic full refresh stopped everything else for up to about 4 seconds: ACKs went out late and a short button press was lost. The node now keeps working while the screen refreshes.
+
+- **Fix: `set quick.channel` changed quick message 0 instead of the channel.** *(Companion)*
+
+- **Fix: the TFT display of the Heltec T114 stayed off.** *(Companion, Repeater, Room Server)*
+
+  The node did not detect the display at start-up and ran as a board without one.
+
+- **Fix: the green LED of the Heltec T114 stayed on from start-up until the first transmission.** *(Companion, Repeater, Room Server)*
+
+- **Fix: an RV3028 RTC (e.g. RAK12002) lost the time on a power cut.** *(Companion, Repeater, Room Server)*
+
+- **From MeshCore's dev branch.**
+
+  Changes merged into the `dev` branch of MeshCore after v1.19.0. *Rewritten*: this firmware has its own code for it.
+
+  - Rewritten: the duty cycle limit is now kept exactly. A limit of 10% could let through up to 13.6% ([#3990](https://github.com/meshcore-dev/MeshCore/pull/3990)). *(Companion, Repeater, Room Server)*
+  - Rewritten: a packet with 1-byte path hashes stops when its path is full, instead of starting over ([#3871](https://github.com/meshcore-dev/MeshCore/pull/3871)). *(Companion, Repeater)*
+  - Rewritten: an app that sends many commands at once gets all the replies ([#4131](https://github.com/meshcore-dev/MeshCore/pull/4131)). *(Companion)*
+  - Rewritten: pairing over BLE while contacts are being saved can no longer damage the saved data ([#3503](https://github.com/meshcore-dev/MeshCore/pull/3503)). *(Companion — nRF52)*
+  - Rewritten: the watchdog also restarts a node that hangs while the CPU sleeps ([#4049](https://github.com/meshcore-dev/MeshCore/pull/4049)). *(Companion, Repeater, Room Server — nRF52)*
 
 ### v1.19_1213
 
@@ -149,58 +255,6 @@ MeshCore firmware built for multi-day off-grid operation, with deep power optimi
 - **Fix: `start ota sta` ignored the static IP.** *(Companion — ESP32 boards)*
 
   `start ota sta` now joins your WiFi network with the IP set by `set wifi.static`, and the reply gives that address, e.g. `Open http://192.168.1.100 or http://meshcore-xxxx.local`. Since v1.18_1114, the node took an address from the router instead.
-
-### v1.18_1129
-
-- **New: Stats tab on the repeater portal.** *(Repeater — ESP32 boards)*
-
-  The portal of a repeater now opens on a **Stats** tab: airtime by type of packet, the channels, senders and repeaters on the path that use the most airtime, neighbours, logins, sensors and the last packets, over 24 h, 14 days or everything the repeater holds. **Export JSON** saves the data to a file and **Open file** shows it again. See [Portal Guide](Portal_Guide.md#repeater-stats-tab).
-
-- **New: statistics of your other repeaters.** *(Repeater — ESP32 boards, except the Heltec HT-CT62)*
-
-  One repeater, the **Center**, can request the statistics of up to 16 of your other repeaters (**Monitored nodes**) over LoRa, on any board, and show them on its Stats tab. See [Portal Guide](Portal_Guide.md#repeater-statistics-of-your-other-repeaters).
-
-- **New: repeater clock set over NTP or by another repeater.** *(Repeater)*
-
-  While the portal runs on your own WiFi network (`start ota sta`), a repeater on an ESP32 board sets its clock over NTP (`pool.ntp.org`). A repeater that collects the statistics of your other repeaters (the Center) also sets their clocks, when its own clock was set over NTP in the last 24 hours or comes from GPS. See [Portal Guide](Portal_Guide.md#repeater-clock).
-
-- **Changed: the portal closes without a reboot.** *(Repeater, Room Server — ESP32 boards)*
-
-  **Idle Close** on the Settings tab sets when the portal closes, and `0` keeps it running on your own WiFi network. **Log out** and `stop ota` close it. See [Portal Guide](Portal_Guide.md#close-the-portal).
-
-- **New device: LilyGO T-Echo and T-Echo Plus.** *(Companion, Repeater, Room Server)*
-
-  `LilyGo_T-Echo_*.uf2` images for the T-Echo with its 1.54" e-ink display. On the Companion, a touch on the touch pad turns the front light on or off, and Settings → Display → **Brightness** sets how bright it is. Flash like the other nRF52 boards (see [Installation](#installation)).
-
-  **Not yet tested on hardware:** the port is built from the other devices this firmware supports.
-
-- **New device: Seeed Wio Tracker L1 E-Ink.** *(Companion, Repeater, Room Server)*
-
-  `WioTrackerL1Eink_*.uf2` images for the L1 with the 2.13" e-ink display. The joystick, Menu button and Grove port work as on the L1. Flash like the other nRF52 boards (see [Installation](#installation)).
-
-  **Not yet tested on hardware:** the port is built from the other devices this firmware supports.
-
-- **New device: ProMicro nRF52840 + ProMicro XD6500SHT board.** *(Companion, Repeater, Room Server)*
-
-  `ProMicro_XD6500SxT_*.uf2` images for the ProMicro nRF52840 + ProMicro XD6500SHT board. Flash like the other nRF52 boards (see [Installation](#installation)).
-
-  **Not yet tested on hardware:** the port is built from the ProMicro nRF52840 support.
-
-- **Changed: unlock keys with Up, then Down.** *(Companion)*
-
-  Locked keys now open with Up, then Down, instead of a single Up. See [Display Guide](Companion_Display_Guide.md#home-page).
-
-- **New: Auto Lock.** *(Companion)*
-
-  **Auto Lock** in Settings → General locks the keys after 15 seconds without a key press. While the keys are locked, the screen turns off 3 seconds after a key press. See [Display Guide](Companion_Display_Guide.md#home-page).
-
-- **Changed: Russian on-screen keyboard, и and й on OLED.** *(Companion)*
-
-  On the Russian on-screen keyboard, `е` types at once instead of opening an `е` / `ё` choice. On OLED, `и` and `й` now have their upright shape instead of looking like `u` and `ŭ`.
-
-- **Changed: OLED brightness.** *(Companion)*
-
-  Settings → Display → **Brightness** on OLED gains a `1%` level.
 
 See [CHANGELOG.md](CHANGELOG.md) for all earlier releases.
 
@@ -321,3 +375,5 @@ RX duty cycle (`set rx.duty on`, or **RxDuty** on the Companion display) lets th
 ## License
 
 The files in this repository are licensed under the [MIT License](LICENSE).
+
+The firmware is based on [MeshCore](https://github.com/meshcore-dev/MeshCore), Copyright (c) 2025 Scott Powell / rippleradios.com, under the MIT License.

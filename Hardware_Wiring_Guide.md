@@ -31,7 +31,7 @@ GPIO numbers are ESP32 GPIOs; `P0.xx` / `P1.xx` are nRF52840 port pins.
 | EBYTE EoRa-HUB | GPIO6 / GPIO7 | GPIO47 / GPIO48 | Onboard OLED |
 | Heltec HT-CT62, DIY ESP32-C3 (`Heltec_ct62_*`) | GPIO18 / GPIO19 | none | Optional OLED |
 | Heltec HT-CT62, DIY ESP32-C3 (`Heltec_ct62_*_cdc`) | GPIO20 / GPIO21 | none | Optional OLED |
-| ProMicro nRF52840 (fakeTec, DIY) | D8 (P1.04) / D7 (P0.11) | D3 (P0.20) / D4 (P0.22), EN D5 (P0.24) | Optional OLED |
+| ProMicro nRF52840 (fakeTec, DIY) | D8 (P1.04) / D7 (P0.11) | D3 (P0.20) / D4 (P0.22), EN D5 (P0.24); none with e-ink | Optional OLED or e-ink |
 | Seeed Wio Tracker L1, L1 Pro, L1 Lite, L1 E-Ink | Grove port: P1.12 / P1.11 | onboard L76K | Onboard OLED (L1, L1 Pro), e-ink (L1 E-Ink), none (L1 Lite) |
 | LilyGO T-Echo, T-Echo Plus | P0.26 / P0.27 | onboard L76K | E-ink |
 
@@ -44,9 +44,11 @@ Connect sensors to the device's I2C sensor pins in the table above, plus 3.3 V a
 | Temperature / humidity | AHT10/AHT20 (AHTX0), SHTC3, SHT4x |
 | Temperature / pressure | BMP280, BMP085/BMP180, LPS22HB |
 | Temperature / humidity / pressure | BME280, BME680 |
-| Voltage / current | INA219, INA226, INA260, INA3221 |
+| Voltage / current | INA219, INA226, SQ52201, INA260, INA3221 |
 | Compass | HMC5883L (tested with GY-271 and GY-273 modules), QMC5883L (not yet tested on hardware) |
 | Other | MLX90614 (IR temperature), VL53L0X (distance) |
+
+Sensors of one type work side by side when they are set to different I2C addresses: two of BME680, BME280 and BMP280 together, two LPS22HB, three SHT4x, and four INA or SQ52201 in all.
 
 For a compass module:
 
@@ -54,6 +56,8 @@ For a compass module:
 - A strong magnet held close saturates the sensor and the compass shows **No data** until it is taken away.
 
 The M5Stack Unit CardKB v1.1 keyboard goes on the same pins (Companion only). It can be plugged in and unplugged while the node is running. It works on every device with a display except the Heltec Wireless Paper, which has no I2C pins.
+
+On the RAK3401, and on a RAK4631 with a RAK13302, put a RAK12002 RTC module only in slot A of the RAK19007. A RAK12500 GPS needs the same slot there, so only one of the two can be fitted. Do not put a RAK12002 in slot B on any RAK4631 or RAK3401.
 
 ## Optional OLED display
 
@@ -86,7 +90,7 @@ Any NMEA GPS module works. Connect it while the node is off, so the firmware fin
 | ProMicro (fakeTec, DIY) | 9600 or 115200, detected at boot | If the module's enable pin is wired to D5, it is switched off while GPS is off or between fixes; if not, it stays powered. |
 | Seeed Wio Tracker L1, LilyGO T-Echo | 9600 (onboard L76K) | Stays powered, in its standby mode while GPS is off or between fixes. |
 
-On the RAK4631 and RAK3401 the GPS is read over UART only: put a WisBlock GPS module in slot A or D of the RAK19007, or in either sensor slot of the RAK19003.
+On the RAK4631 and RAK3401 the GPS is read over UART only: put a WisBlock GPS module in slot A or D of the RAK19007, or in either sensor slot of the RAK19003. On the RAK3401, and on a RAK4631 with a RAK13302, use slot A of the RAK19007 only: in slot D a RAK12500 puts its PPS output on the LoRa module's BUSY pin (IO5). To check other modules or base boards, use RAK's [WisBlock IO Pin Mapping Tool](https://docs.rakwireless.com/Knowledge-Hub/Pin-Mapper).
 
 No GPS on the XIAO ESP32S3 & Wio-SX1262, the Heltec Wireless Paper or the ESP32-C3 boards.
 
@@ -109,7 +113,7 @@ On the ProMicro, the cutoff defaults to 3400 mV once the ratio is set, and `set 
 
 ## 5-way joystick
 
-Companion only, on a device with a display: the WSL3, the Waveshare, the ProMicro and a Heltec V4 bought without a display need an [OLED](#optional-oled-display) fitted. Connect each switch between its pin and GND. Four separate push buttons work the same way, with the display's button as Center. To turn the joystick on, see the [Display Guide](Companion_Display_Guide.md#5-way-joystick). For the ProMicro pins, see [DIY ProMicro](#diy-promicro-nrf52840--sx1262). The Wio Tracker L1, L1 Pro and L1 E-Ink have the joystick built in and always on.
+Companion only, on a device with a display: the WSL3, the Waveshare, the ProMicro and a Heltec V4 bought without a display need an [OLED](#optional-oled-display) fitted (the ProMicro can use an e-ink display instead). Connect each switch between its pin and GND. Four separate push buttons work the same way, with the display's button as Center. To turn the joystick on, see the [Display Guide](Companion_Display_Guide.md#5-way-joystick). For the ProMicro pins, see [DIY ProMicro](#diy-promicro-nrf52840--sx1262). The Wio Tracker L1, L1 Pro and L1 E-Ink have the joystick built in and always on.
 
 | Button | Heltec V3 | Heltec V4 | Heltec WSL3 | EBYTE EoRa-HUB | Waveshare ESP32-S3-LR1121-XF | Heltec E213 | Heltec E290 | Heltec T096 | Heltec T114 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -152,11 +156,12 @@ Use the `ProMicro_*` images. Pins are given as fakeTec V4 silkscreen labels, wit
 | SX1262 | NSS D15 (P1.13), SCK D14 (P1.11), MOSI D18 (P1.15), MISO D19 (P0.02), RESET D10 (P0.09), BUSY D20 (P0.29), DIO1 D16 (P0.10), RXEN pad (P0.17) for modules that need it |
 | I2C sensors, OLED | SDA D8 (P1.04), SCL D7 (P0.11) |
 | User button | D6 (P1.00) to GND |
-| GPS | module RX to D3 (P0.20), module TX to D4 (P0.22), module EN to D5 (P0.24), optional |
+| GPS | module RX to D3 (P0.20), module TX to D4 (P0.22), module EN to D5 (P0.24), optional. Not on the e-ink images. |
 | Battery divider output | D21 (P0.31) |
 | Buzzer, optional (Companion) | fakeTec MOSFET switched by D0 (P0.08) |
-| Vibration motor, optional (Companion) | fakeTec MOSFET switched by D1 (P0.06) |
+| Vibration motor, optional (Companion) | fakeTec MOSFET switched by D1 (P0.06). Not on the e-ink image. |
 | 5-way joystick, optional (Companion) | each switch to GND: Up pad `101` (P1.01), Down pad `102` (P1.02), Left pin `106` (P1.06), Right pad `107` (P1.07), Center D6 (P1.00), together with the user button |
+| E-ink display | SCK D14 (P1.11), SDI D18 (P1.15), CS D1 (P0.06), DC D3 (P0.20), RES D4 (P0.22), BUSY D5 (P0.24). These are the GPS and vibration motor pins: the e-ink images have neither. |
 
 The SX1262 module must:
 - switch its RF path with DIO2; a module whose switch also needs an RX enable line takes it from the RXEN pad (P0.17),
